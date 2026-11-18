@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | ApexFleet Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --primary: #112846;
+    --secondary: #1b3b66;
+    --accent: #e87722;
+    --primary-fg: #ffffff;
+    --header-color: #ffffff;
+    --header-bg: #112846;
+    --breadcrumbs-bg: #1b3b66;
+    --link-fg: #1d4ed8;
+    --link-hover-color: #e87722;
+    --button-bg: #e87722;
+    --button-hover-bg: #cf6312;
+    --default-button-bg: #112846;
+    --default-button-hover-bg: #1b3b66;
+  }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; }
+  #header { padding: 14px 28px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15); }
+  #branding h1 { font-weight: 800; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .brand-pill { background: #e87722; color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; text-transform: uppercase; }
+  .back-workspace { background: rgba(255,255,255,0.14); color: #fff !important; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-right: 10px; }
+  .back-workspace:hover { background: #e87722; }
+  .module { border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); margin-bottom: 20px; background: #fff; }
+  .module caption, .module h2 { background: #112846; font-weight: 700; font-size: 12px; letter-spacing: 0.05em; padding: 11px 14px; }
+  #content-related { border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; }
+  .button, input[type=submit], input[type=button], .submit-row input { border-radius: 7px; font-weight: 600; padding: 9px 15px; }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
+    <span style="width:10px;height:10px;border-radius:50%;background:#e87722;display:inline-block;"></span>
+    <strong>ApexFleet</strong>
+    <span class="brand-pill">System Admin</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block userlinks %}
+  <a href="{% url 'dashboard' %}" class="back-workspace">← Fleet Workspace</a>
+  {{ block.super }}
+{% endblock %}

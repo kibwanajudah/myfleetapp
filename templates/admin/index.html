@@ -1,0 +1,70 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<style>
+  #content-main .module { border-radius: 8px; overflow: hidden; margin-bottom: 12px; border: 1px solid #cbd5e1; background: #fff; }
+  #content-main details.admin-module-dropdown > summary {
+    list-style: none; cursor: pointer; background: #193b64; color: #fff;
+    padding: 11px 16px; font-weight: 700; font-size: 13px; letter-spacing: 0.04em;
+    text-transform: uppercase; display: flex; align-items: center; justify-content: space-between;
+  }
+  #content-main details.admin-module-dropdown > summary::-webkit-details-marker { display: none; }
+  #content-main details.admin-module-dropdown > summary:hover { background: #102f54; }
+  #content-main details.admin-module-dropdown > summary::after { content: "▸"; font-size: 15px; transition: transform 0.15s ease; }
+  #content-main details.admin-module-dropdown[open] > summary::after { transform: rotate(90deg); }
+  #content-main details.admin-module-dropdown table { width: 100%; margin: 0; }
+</style>
+
+<div style="margin-bottom: 16px; max-width: 520px;">
+  <input
+    type="search"
+    id="adminIndexSearch"
+    placeholder="Search admin modules & models (e.g. Tyres, Workshops, Roles, Vehicles)..."
+    style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff;"
+  >
+</div>
+
+{{ block.super }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('#content-main .module').forEach(function(mod) {
+    const caption = mod.querySelector('caption, h2');
+    const table = mod.querySelector('table');
+    if (!caption || !table) return;
+
+    const details = document.createElement('details');
+    details.className = 'admin-module-dropdown';
+
+    const summary = document.createElement('summary');
+    summary.textContent = caption.textContent.trim();
+    caption.remove();
+
+    details.appendChild(summary);
+    details.appendChild(table);
+    mod.appendChild(details);
+  });
+
+  const searchInput = document.getElementById('adminIndexSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      document.querySelectorAll('#content-main .module').forEach(function(mod) {
+        const details = mod.querySelector('details.admin-module-dropdown');
+        let visibleRows = 0;
+        mod.querySelectorAll('tbody tr').forEach(function(row) {
+          const match = !q || row.textContent.toLowerCase().includes(q);
+          row.style.display = match ? '' : 'none';
+          if (match) visibleRows++;
+        });
+        mod.style.display = visibleRows > 0 ? '' : 'none';
+        if (details) {
+          if (q && visibleRows > 0) details.setAttribute('open', '');
+          else if (!q) details.removeAttribute('open');
+        }
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

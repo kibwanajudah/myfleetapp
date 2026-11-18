@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load status_tags %}
+{% block content %}
+<div class="heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+  <div>
+    <h1 style="margin:0;">{{ title }}</h1>
+    <small id="liveRowCount" style="color:#64748b;">{{ total_count }} record(s) found</small>
+  </div>
+  <div class="action-group" style="display:flex;gap:8px;align-items:center;">
+    {% if not request.is_all_orgs and request.perms.can_import_export and kind in 'vehicle,driver,fuel,item,inspection' %}
+      <a class="button secondary btn-symbol" href="{% url 'batch_upload' kind %}" title="Upload CSV" aria-label="Upload CSV">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </a>
+    {% endif %}
+    <a class="button secondary btn-symbol" href="{% url 'export_csv' kind %}" title="Export CSV" aria-label="Export CSV">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </a>
+    {% if not request.is_all_orgs %}
+      <a class="button" href="{% url 'module_new' kind %}" title="Add New">+ Add {{ title|slice:":-1" }}</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" id="realtimeFilterForm" class="card filter-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;">
+  <input type="search" id="realtimeTableSearch" name="q" value="{{ q }}" placeholder="Type to search {{ title|lower }} in real time..." class="filter-search" style="flex:1 1 240px;height:36px;">
+
+  {% if status_choices %}
+    <select id="realtimeStatusFilter" name="status" class="filter-select" style="height:36px;min-width:165px;">
+      <option value="">All Statuses</option>
+      {% for val, label in status_choices %}
+        <option value="{{ val }}" {% if status_val == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+
+  <select id="realtimeSortSelect" name="sort" class="filter-select" style="height:36px;min-width:175px;">
+    <option value="-created_at" {% if sort_val == '-created_at' %}selected{% endif %}>Newest First</option>
+    <option value="created_at" {% if sort_val == 'created_at' %}selected{% endif %}>Oldest First</option>
+    <option value="-updated_at" {% if sort_val == '-updated_at' %}selected{% endif %}>Recently Updated</option>
+    <option value="alpha_asc">Name (A → Z)</option>
+    <option value="alpha_desc">Name (Z → A)</option>
+  </select>
+
+  <button type="button" id="realtimeResetBtn" class="button secondary" style="display:{% if q or status_val %}inline-flex{% else %}none{% endif %};">Reset</button>
+</form>
+
+<div class="card tablewrap">
+  <table id="realtimeDataTable">
+    <thead>
+      <tr>
+        <th>Record</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Updated</th>
+        <th style="text-align:right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody id="realtimeTableBody">
+      {% for x in rows %}
+        <tr data-label="{{ x|lower }}"
+            data-status="{{ x.status|default:''|lower }}"
+            data-created="{{ x.created_at|date:'U' }}"
+            data-updated="{{ x.updated_at|date:'U' }}">
+          <td><a href="{% url 'module_detail' kind x.pk %}" class="row-link"><strong>{{ x }}</strong></a></td>
+          <td>
+            {% if x.status %}
+              <span class="tag {{ x.status|status_badge }}">{{ x.status }}</span>
+            {% else %}
+              <span style="color:#64748b;">—</span>
+            {% endif %}
+          </td>
+          <td>{{ x.created_at|date:'Y-m-d H:i' }}</td>
+          <td>{{ x.updated_at|date:'Y-m-d H:i' }}</td>
+          <td style="text-align:right;">
+            {% if not request.is_all_orgs and x.editable|default_if_none:True %}
+              <a href="{% url 'module_edit' kind x.pk %}" class="button secondary" style="height:30px;min-height:30px;padding:0 10px;font-size:12px;">Edit</a>
+            {% elif not x.editable|default_if_none:True %}
+              <span class="tag">Locked</span>
+            {% else %}
+              <a href="{% url 'module_detail' kind x.pk %}" class="button secondary" style="height:30px;min-height:30px;padding:0 10px;font-size:12px;">View</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr class="empty-db-row">
+          <td colspan="5" style="text-align:center;padding:28px;color:#64748b;">No records found.</td>
+        </tr>
+      {% endfor %}
+      <tr id="noFilterMatchRow" style="display:none;">
+        <td colspan="5" style="text-align:center;padding:28px;color:#64748b;">No records match your search or filter.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchBox = document.getElementById("realtimeTableSearch");
+    const statusBox = document.getElementById("realtimeStatusFilter");
+    const sortBox = document.getElementById("realtimeSortSelect");
+    const resetBtn = document.getElementById("realtimeResetBtn");
+    const tbody = document.getElementById("realtimeTableBody");
+    const countLabel = document.getElementById("liveRowCount");
+    const noMatchRow = document.getElementById("noFilterMatchRow");
+    const filterForm = document.getElementById("realtimeFilterForm");
+
+    if (!tbody) return;
+    if (filterForm) {
+        filterForm.addEventListener("submit", function (e) { e.preventDefault(); });
+    }
+
+    function applyRealtimeFilterAndSort() {
+        const q = (searchBox ? searchBox.value : "").trim().toLowerCase();
+        const st = (statusBox ? statusBox.value : "").trim().toLowerCase();
+        const sortVal = sortBox ? sortBox.value : "-created_at";
+
+        if (resetBtn) {
+            resetBtn.style.display = (q || st || sortVal !== "-created_at") ? "inline-flex" : "none";
+        }
+
+        const rows = Array.from(tbody.querySelectorAll("tr[data-label]"));
+        rows.sort(function (a, b) {
+            if (sortVal === "created_at") {
+                return Number(a.dataset.created || 0) - Number(b.dataset.created || 0);
+            }
+            if (sortVal === "-updated_at") {
+                return Number(b.dataset.updated || 0) - Number(a.dataset.updated || 0);
+            }
+            if (sortVal === "alpha_asc") {
+                return (a.dataset.label || "").localeCompare(b.dataset.label || "");
+            }
+            if (sortVal === "alpha_desc") {
+                return (b.dataset.label || "").localeCompare(a.dataset.label || "");
+            }
+            return Number(b.dataset.created || 0) - Number(a.dataset.created || 0);
+        });
+
+        let visibleCount = 0;
+        rows.forEach(function (row) {
+            tbody.appendChild(row);
+            const rowText = (row.textContent || "").toLowerCase();
+            const rowStatus = (row.dataset.status || "").toLowerCase();
+            const matchText = !q || rowText.includes(q);
+            const matchStatus = !st || rowStatus === st;
+            const show = matchText && matchStatus;
+            row.style.display = show ? "" : "none";
+            if (show) visibleCount++;
+        });
+
+        if (noMatchRow) {
+            tbody.appendChild(noMatchRow);
+            noMatchRow.style.display = (rows.length > 0 && visibleCount === 0) ? "" : "none";
+        }
+        if (countLabel) {
+            countLabel.textContent = visibleCount + " record(s) found";
+        }
+    }
+
+    if (searchBox) {
+        searchBox.addEventListener("input", applyRealtimeFilterAndSort);
+        searchBox.addEventListener("keyup", applyRealtimeFilterAndSort);
+        searchBox.addEventListener("search", applyRealtimeFilterAndSort);
+    }
+    if (statusBox) {
+        statusBox.addEventListener("change", applyRealtimeFilterAndSort);
+    }
+    if (sortBox) {
+        sortBox.addEventListener("change", applyRealtimeFilterAndSort);
+    }
+    if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+            if (searchBox) searchBox.value = "";
+            if (statusBox) statusBox.value = "";
+            if (sortBox) sortBox.value = "-created_at";
+            applyRealtimeFilterAndSort();
+        });
+    }
+});
+</script>
+{% endblock %}

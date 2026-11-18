@@ -1,0 +1,272 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}ApexFleet{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/apexfleet-icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261118.5">
+  <link rel="stylesheet" href="{% static 'release3/release3.css' %}">
+  <link rel="stylesheet" href="{% static 'release4/release4.css' %}">
+
+<style id="workspace-dropdown-fix">
+  .dropdown-menu button,
+  .workspace-menu button,
+  [aria-labelledby*="org"] button,
+  form[action*="switch"] button {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #1e293b !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-align: left;
+  }
+  .dropdown-menu button:hover,
+  .workspace-menu button:hover,
+  [aria-labelledby*="org"] button:hover,
+  form[action*="switch"] button:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  .dropdown-menu button.active,
+  .dropdown-menu button[aria-current="true"],
+  .workspace-menu button.active,
+  form[action*="switch"] button.active,
+  form[action*="switch"] button:has(svg),
+  form[action*="switch"] button:has(.bi-check),
+  form[action*="switch"] button:has(.bi-check2) {
+    background-color: #1976d2 !important;
+    color: #ffffff !important;
+  }
+</style>
+
+
+<style id="global-layout-polish">
+  .sidebar-group-toggle,
+  aside button,
+  .sidebar button {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="nav-scrim" class="nav-scrim" aria-hidden="true"></div>
+  <aside id="nav">
+    <div class="brand" style="display:flex; align-items:center; gap:11px; border-bottom:1px solid rgba(255,255,255,0.08);">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 20 17 20 12 10 7 20 2 20 12 2"/>
+        </svg>
+      </span>
+      <div style="line-height:1.1;">
+        <span class="brand-title">ApexFleet</span>
+        <span class="brand-subtitle">FLEET CONTROL</span>
+      </div>
+    </div>
+
+    <form class="sidebar-search live-search" method="get" action="{% url 'module_list' 'vehicle' %}" data-search-url="{% url 'live_search' %}" autocomplete="off">
+      <label class="sr-only" for="sidebar-search-input">Search ApexFleet</label>
+      <span aria-hidden="true">⌕</span>
+      <input id="sidebar-search-input" name="q" type="search" placeholder="Search all modules" aria-controls="live-search-results" aria-expanded="false">
+      <button type="button" class="search-clear" aria-label="Clear search" hidden>×</button>
+      <div id="live-search-results" class="live-search-results" role="listbox" aria-live="polite" hidden></div>
+    </form>
+
+
+
+    <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+      <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" style="display:flex; align-items:center; justify-content:flex-start; gap:10px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </a>
+
+      {% for grp in request.nav_groups %}
+        <details class="nav-group {% if grp.has_active %}has-active{% endif %}">
+          <summary style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="display:inline-flex; align-items:center; gap:10px;">
+              {% if grp.key == 'assets' %}
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              {% elif grp.key == 'safety' %}
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              {% elif grp.key == 'operations' %}
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              {% else %}
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              {% endif %}
+              <span>{{ grp.title }}</span>
+            </span>
+          </summary>
+          <div class="flyout">
+            <div class="flyout-header">{{ grp.title }}</div>
+            {% for item in grp.items %}
+              <a href="{{ item.url_path }}" class="{% if item.url_path in request.path %}active{% endif %}">{{ item.label }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      {% endfor %}
+          </div>
+        </details>
+    </div>
+
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar suite-toolbar">
+      <div class="suite-toolbar-left">
+        <button type="button" id="menu" class="suite-icon-button mobile-menu" aria-label="Open navigation" aria-expanded="false">«</button>
+        {% if request.perms.can_create and request.allowed_modules and not request.is_all_orgs %}
+          <details class="quick-add suite-menu">
+            <summary class="suite-command"><span>⊕</span> New</summary>
+            <div class="quick-menu">
+              <div class="quick-menu-title">Create record</div>
+              {% if 'order' in request.allowed_modules %}<a href="{% url 'module_new' 'order' %}">Customer Order</a>{% endif %}
+              {% if 'journey' in request.allowed_modules %}<a href="{% url 'module_new' 'journey' %}">Journey Plan</a>{% endif %}
+              {% if 'workorder' in request.allowed_modules %}<a href="{% url 'module_new' 'workorder' %}">Work Order</a>{% endif %}
+              {% if 'defect' in request.allowed_modules %}<a href="{% url 'module_new' 'defect' %}">Defect</a>{% endif %}
+              {% if 'inspection' in request.allowed_modules %}<a href="{% url 'module_new' 'inspection' %}">Inspection</a>{% endif %}
+            </div>
+          </details>
+        {% endif %}
+        <span class="suite-command suite-disabled" title="Use each form's Save button"><span>⇩</span> Save</span>
+        {% if request.user.is_staff %}<a class="suite-command" href="{% url 'admin:index' %}"><span>⚙</span> Setup</a>{% endif %}
+        {% if 'reports' in request.allowed_modules %}<a class="suite-command" href="{% url 'reports' %}"><span>▥</span> Reports</a>{% endif %}
+      </div>
+      <a class="suite-title" href="{{ request.path }}">{{ title|default:"Dashboard" }} <span>☆</span></a>
+      <div class="suite-toolbar-right">
+        {% if request.can_switch_org %}
+          <details class="org-dropdown-right">
+            <summary class="org-dropdown-trigger" title="Switch Organization Workspace">
+              <span class="suite-org">{% if request.is_all_orgs or not request.org %}All Organizations{% else %}{{ request.org.name }}{% endif %}</span>
+              <span class="suite-chevron">⌄</span>
+            </summary>
+            <div class="org-dropdown-menu">
+              <div class="org-dropdown-header">Workspace</div>
+              <form method="post" action="{% url 'switch_organization' %}">
+                {% csrf_token %}
+                {% if request.user.is_superuser %}
+                  <button type="submit" name="organization_id" value="all" type="submit" name="organization_id" value="all" class="dropdown-item d-flex align-items-center justify-content-between">
+                    <span>All Organizations</span>
+                    {% if request.is_all_orgs %}<span class="org-check">✓</span>{% endif %}
+                  </button>
+                  <div class="org-dropdown-divider"></div>
+                {% endif %}
+                {% for o in request.all_orgs %}
+                  <button type="submit" name="organization_id" value="{{ o.pk }}" type="submit" name="organization_id" value="{{ o.pk }}" class="dropdown-item d-flex align-items-center justify-content-between">
+                    <span>{{ o.name }}</span>
+                    {% if not request.is_all_orgs and request.org and o.pk == request.org.pk %}<span class="org-check">✓</span>{% endif %}
+                  </button>
+                {% endfor %}
+              </form>
+            </div>
+          </details>
+        {% else %}
+          <span class="suite-org">{{ request.org.name|default:"Workspace" }}</span>
+        {% endif %}
+        <details class="top-user-menu">
+          <summary class="top-user-trigger" aria-label="Open account menu">
+            <span class="top-user-avatar">{{ request.user.username|slice:":1"|upper }}</span>
+            <span class="top-user-text">
+              <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+              <small>{% if request.user.is_superuser %}System Admin{% else %}Fleet Operator{% endif %}</small>
+            </span>
+            <span class="suite-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="top-user-dropdown">
+            <div class="top-user-dropdown-head">
+              <span class="top-user-avatar large">{{ request.user.username|slice:":1"|upper }}</span>
+              <span>
+                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                <small>{% if request.user.is_superuser %}System Admin{% else %}Fleet Operator{% endif %}</small>
+              </span>
+            </div>
+            {% if request.user.is_staff or request.user.is_superuser %}
+              <a href="/admin/">Admin &amp; Settings</a>
+            {% if request.user.is_superuser %}<a href="{% url 'admin:fleet_navigationitem_changelist' %}">Organize Modules</a>{% endif %}
+            {% endif %}
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="top-user-signout">Sign out</button>
+            </form>
+          </div>
+        </details>
+        <button type="button" id="theme-toggle" class="suite-icon-button" aria-label="Switch color theme" title="Switch color theme">◐</button>
+        <a class="suite-help" href="{% url 'dashboard' %}" title="Help">?</a>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      {% for m in messages %}<div class="message {% if 'error' in m.tags or 'warning' in m.tags %}msg-red{% else %}msg-green{% endif %}">{{ m }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{% static 'js/app.js' %}?v=20261118.5"></script>
+
+<style id="sidebar-module-icons-css">
+  .nav-mod-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    color: #526484;
+  }
+  a.active .nav-mod-icon,
+  a:hover .nav-mod-icon,
+  button:hover .nav-mod-icon {
+    color: #1976d2;
+  }
+</style>
+<script id="sidebar-module-icons-js">
+document.addEventListener("DOMContentLoaded", function () {
+  const svgs = {
+    "fleet assets": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+    "safety & maintenance": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    "operations": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    "cost & inventory": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+    "vehicle": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+    "driver": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    "inspection": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    "defect": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    "maintenance": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    "work order": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    "journey": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    "trip": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    "customer": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    "order": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    "fuel": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9l-3-3"/><line x1="6" y1="10" x2="12" y2="10"/></svg>',
+    "item": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+    "inventory": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+    "movement": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    "stock": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    "report": '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>'
+  };
+
+  const sidebar = document.querySelector("aside, .sidebar, #sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll("a, button").forEach(function (el) {
+    if (el.querySelector(".nav-mod-icon")) return;
+    const label = el.textContent.trim().toLowerCase();
+    if (!label || label === "dashboard") return;
+    for (const [key, svg] of Object.entries(svgs)) {
+      if (label.includes(key)) {
+        const span = document.createElement("span");
+        span.className = "nav-mod-icon";
+        span.innerHTML = svg;
+        el.insertBefore(span, el.firstChild);
+        break;
+      }
+    }
+  });
+});
+</script>
+
+</body>
+</html>

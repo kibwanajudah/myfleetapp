@@ -1,0 +1,614 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}ApexFleet{% endblock %}</title>
+
+    <link rel="icon" href="{% static 'img/apexfleet-icon.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261118.7">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .topbar {
+            height: 56px;
+            background: #123254;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left, .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: white;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .brand img {
+            width: 25px;
+            height: 25px;
+        }
+
+        .top-link {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        #sidebarToggle {
+            border: none;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .org-dropdown { position: relative; }
+
+        .org-dropdown summary {
+            list-style: none;
+            cursor: pointer;
+        }
+
+        .org-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .org-dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            min-width: 210px;
+            padding: 7px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            box-shadow: 0 10px 25px rgba(15,23,42,.15);
+            z-index: 200;
+        }
+
+        .org-dropdown-item {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 9px 11px;
+            margin: 2px 0;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #1e293b;
+            text-align: left;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .org-dropdown-item:hover {
+            background: #eff6ff;
+        }
+
+        .org-dropdown-item.active {
+            background: #1976d2;
+            color: white;
+        }
+
+        .user-summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .user-avatar {
+            width: 29px;
+            height: 29px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #123254;
+            font-weight: 700;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: calc(100vh - 56px);
+        }
+
+        #nav {
+            width: 245px;
+            flex-shrink: 0;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 15px 0;
+            transition: width .2s ease;
+        }
+
+        #nav .nav-search-wrap {
+            padding: 0 12px 13px;
+        }
+
+        #moduleNavSearch {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        #nav > a,
+        #nav details.nav-group > summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            margin: 3px 10px;
+            border-radius: 7px;
+            color: #334155;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        #nav details.nav-group > summary {
+            list-style: none;
+        }
+
+        #nav details.nav-group > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        #nav details.nav-group > summary::after {
+            content: "▸";
+            margin-left: auto;
+        }
+
+        #nav details.nav-group[open] > summary::after {
+            transform: rotate(90deg);
+        }
+
+        #nav > a:hover,
+        #nav details.nav-group > summary:hover {
+            background: #eff6ff;
+        }
+
+        #nav > a.active,
+        #nav details.nav-group.has-active > summary {
+            background: #e0edff;
+            color: #123254;
+            font-weight: 600;
+        }
+
+        #nav .flyout {
+            padding: 3px 10px 6px 25px;
+        }
+
+        #nav .flyout a {
+            display: block;
+            padding: 9px 11px;
+            margin: 2px 0;
+            border-radius: 6px;
+            color: #475569;
+            font-size: 12.5px;
+            text-decoration: none;
+        }
+
+        #nav .flyout a:hover,
+        #nav .flyout a.active {
+            background: #eff6ff;
+            color: #123254;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 24px;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 23px;
+            color: #123254;
+        }
+
+        .messages {
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 11px 15px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        body.sidebar-collapsed #nav {
+            display: none;
+        }
+
+        @media(max-width: 768px) {
+            .topbar { padding: 0 10px; }
+            .topbar-title { display: none; }
+            #nav {
+                width: 210px;
+            }
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="topbar-left">
+
+        <a href="{% url 'dashboard' %}" class="brand">
+            <img src="{% static 'img/apexfleet-icon.svg' %}" alt="">
+            ApexFleet
+        </a>
+
+        <button type="button" id="sidebarToggle" aria-label="Toggle sidebar">
+            «
+        </button>
+
+        {% if request.user.is_staff or request.user.is_superuser %}
+        <a href="{% url 'admin:index' %}" class="top-link">⚙ Setup</a>
+        {% endif %}
+
+        <a href="{% url 'module_list' 'reports' %}" class="top-link">
+            ▥ Reports
+        </a>
+
+    </div>
+
+    <div class="topbar-title">
+        {% block header_title %}Control Center{% endblock %}
+    </div>
+
+    <div class="topbar-right">
+
+        {% if request.user.is_authenticated %}
+
+            {% if request.can_switch_org %}
+
+            <details class="org-dropdown">
+
+                <summary>
+                    {% if request.is_all_orgs %}
+                        All Organizations
+                    {% elif request.org %}
+                        {{ request.org.name }}
+                    {% else %}
+                        Select Organization
+                    {% endif %}
+                    ▾
+                </summary>
+
+                <form method="post"
+                      action="{% url 'switch_organization' %}"
+                      class="org-dropdown-menu">
+
+                    {% csrf_token %}
+
+                    {% if request.user.is_superuser %}
+
+                    <button type="submit"
+                            name="organization_id"
+                            value="all"
+                            class="org-dropdown-item">
+                        All Organizations
+                    </button>
+
+                    {% endif %}
+
+                    {% for o in request.all_orgs %}
+
+                    <button type="submit"
+                            name="organization_id"
+                            value="{{ o.pk }}"
+                            class="org-dropdown-item">
+                        {{ o.name }}
+                    </button>
+
+                    {% endfor %}
+
+                </form>
+
+            </details>
+
+            {% elif request.org %}
+
+                <span>{{ request.org.name }}</span>
+
+            {% endif %}
+
+            <details class="org-dropdown">
+
+                <summary class="user-summary">
+
+                    <span class="user-avatar">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </span>
+
+                    <span>
+                        <span style="display:block;font-size:12px;font-weight:600;">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </span>
+
+                        <span style="display:block;font-size:10px;color:#cbd5e1;">
+                            {% if request.user.is_superuser %}
+                                System Admin
+                            {% else %}
+                                Operator
+                            {% endif %}
+                        </span>
+                    </span>
+
+                </summary>
+
+                <div class="org-dropdown-menu">
+
+                    {% if request.user.is_staff %}
+                    <a href="{% url 'admin:index' %}"
+                       class="org-dropdown-item">
+                        Admin & Settings
+                    </a>
+                    {% endif %}
+
+                    {% if request.user.is_superuser %}
+                    <a href="{% url 'admin:fleet_navigationitem_changelist' %}"
+                       class="org-dropdown-item">
+                        Organize Modules
+                    </a>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="org-dropdown-item"
+                                style="color:#dc2626;">
+                            Sign Out
+                        </button>
+                    </form>
+
+                </div>
+
+            </details>
+
+        {% endif %}
+
+    </div>
+
+</header>
+
+<div class="app-layout">
+
+    {% if request.user.is_authenticated %}
+
+    <aside id="nav">
+
+        <div class="nav-search-wrap">
+            <input type="search"
+                   id="moduleNavSearch"
+                   placeholder="Search modules...">
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="nav-link">
+            <span>▦</span>
+            Dashboard
+        </a>
+
+        {% for grp in nav_groups %}
+
+        <details class="nav-group {% if grp.has_active %}has-active{% endif %}"
+                 {% if grp.has_active %}open{% endif %}>
+
+            <summary>
+
+                <span class="nav-mod-icon">
+                    {% if grp.key == "assets" %}
+                        ◈
+                    {% elif grp.key == "safety" %}
+                        ✓
+                    {% elif grp.key == "operations" %}
+                        ⇄
+                    {% else %}
+                        ▦
+                    {% endif %}
+                </span>
+
+                {{ grp.title }}
+
+            </summary>
+
+            <div class="flyout">
+
+                {% for it in grp.items %}
+
+                <a href="{{ it.url }}"
+                   class="{% if it.is_active %}active{% endif %}">
+
+                    <span>
+                        {% if it.module_key == "vehicle" %}
+                            ◈
+                        {% elif it.module_key == "driver" %}
+                            ♙
+                        {% elif it.module_key == "tyres" %}
+                            ◉
+                        {% elif it.module_key == "inspection" %}
+                            ✓
+                        {% elif it.module_key == "defect" %}
+                            !
+                        {% elif it.module_key == "maintenance" %}
+                            ⚙
+                        {% elif it.module_key == "workorder" or it.module_key == "workshops" %}
+                            ▤
+                        {% elif it.module_key == "journey" %}
+                            ⇄
+                        {% elif it.module_key == "customer" %}
+                            ♧
+                        {% elif it.module_key == "order" %}
+                            ▣
+                        {% elif it.module_key == "fuel" %}
+                            ⛽
+                        {% elif it.module_key == "movement" %}
+                            ↔
+                        {% elif it.module_key == "procurement" %}
+                            ▤
+                        {% elif it.module_key == "budgets" or it.module_key == "invoices" %}
+                            $
+                        {% else %}
+                            •
+                        {% endif %}
+                    </span>
+
+                    {{ it.label }}
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+        {% endfor %}
+
+    </aside>
+
+    {% endif %}
+
+    <main class="main-content">
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("moduleNavSearch");
+
+    if (searchInput) {
+
+        searchInput.addEventListener("input", function () {
+
+            const q = this.value.trim().toLowerCase();
+
+            document.querySelectorAll("#nav details.nav-group")
+                .forEach(function (group) {
+
+                    let matches = 0;
+
+                    group.querySelectorAll(".flyout a")
+                        .forEach(function (link) {
+
+                            const hit = !q ||
+                                link.textContent.toLowerCase().includes(q);
+
+                            link.style.display = hit ? "flex" : "none";
+
+                            if (hit) matches++;
+
+                        });
+
+                    group.style.display = matches > 0 ? "" : "none";
+
+                    if (q && matches > 0) {
+                        group.setAttribute("open", "");
+                    } else if (!q && !group.classList.contains("has-active")) {
+                        group.removeAttribute("open");
+                    }
+
+                });
+
+        });
+
+    }
+
+    const toggleBtn = document.getElementById("sidebarToggle");
+
+    if (toggleBtn) {
+
+        toggleBtn.addEventListener("click", function () {
+
+            document.body.classList.toggle("sidebar-collapsed");
+
+            toggleBtn.textContent =
+                document.body.classList.contains("sidebar-collapsed")
+                ? "»"
+                : "«";
+
+        });
+
+    }
+
+    document.addEventListener("click", function (event) {
+
+        document.querySelectorAll("details.org-dropdown[open]")
+            .forEach(function (dropdown) {
+
+                if (!dropdown.contains(event.target)) {
+                    dropdown.removeAttribute("open");
+                }
+
+            });
+
+    });
+
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

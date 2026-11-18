@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load status_tags %}
+{% block content %}
+<div class="heading no-print">
+  <div>
+    <h1>Custom Reports &amp; Analytics</h1>
+    <small style="color: var(--muted);">Role Access: <strong>{{ user_role_label }}</strong> &bull; Showing report categories authorized for your role</small>
+  </div>
+  <div class="action-group">
+    {% if request.perms.can_import_export %}<a class="button secondary btn-symbol" href="?type={{ report_type }}&status={{ status_filter }}&date_from={{ date_from }}&date_to={{ date_to }}&format=csv" title="Download CSV" aria-label="Download CSV">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </a>{% endif %}
+    <button type="button" class="button btn-symbol" onclick="window.print()" title="Print / Save PDF" aria-label="Print / Save PDF">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Interactive Report Builder Form -->
+<form method="get" class="card filter-bar no-print">
+    <select id="id_report_type" name="type" onchange="this.form.submit()" class="filter-select" style="min-width: 260px; background:#fff; color:#0f172a;">
+    {% for r_key, r_name in report_types %}
+      <option value="{{ r_key }}" {% if report_type == r_key %}selected{% endif %}>{{ r_name }}</option>
+    {% endfor %}
+  </select>
+
+  <input type="text" name="status" value="{{ status_filter }}" placeholder="Status filter (optional)..." style="width: 170px; margin-top: 0;">
+  <input type="date" name="date_from" value="{{ date_from }}" title="From Date" style="width: 155px; margin-top: 0;">
+  <input type="date" name="date_to" value="{{ date_to }}" title="To Date" style="width: 155px; margin-top: 0;">
+
+  <button type="submit" class="button">Generate Report</button>
+</form>
+
+<!-- Save Report Preset & Saved Library -->
+<div class="card no-print" style="margin-bottom: 18px; padding: 14px 18px;">
+  <form method="post" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_preset">
+    <input type="hidden" name="type" value="{{ report_type }}">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <input type="hidden" name="date_from" value="{{ date_from }}">
+    <input type="hidden" name="date_to" value="{{ date_to }}">
+    <strong style="font-size: 13px; color: #112846;">Save This Report:</strong>
+    <input type="text" name="preset_title" placeholder="e.g. Weekly Tilenga Fuel Summary" required style="flex:1; min-width:220px; margin-top:0; padding:8px 10px;">
+    <button type="submit" class="button secondary">Save Preset</button>
+  </form>
+
+  {% if saved_presets %}
+    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <small style="color: var(--muted); font-weight: 700;">SAVED REPORTS:</small>
+      {% for p in saved_presets %}
+        <span class="tag" style="display:inline-flex; align-items:center; gap:6px; background:#f1f5f9;">
+          <a href="?type={{ p.report_type }}&status={{ p.status_filter }}&date_from={{ p.date_from|date:'Y-m-d' }}&date_to={{ p.date_to|date:'Y-m-d' }}" style="text-decoration:none; color:#112846;">{{ p.title }}</a>
+          <form method="post" style="display:inline; margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_preset">
+            <input type="hidden" name="preset_id" value="{{ p.pk }}">
+            <button type="submit" title="Delete preset" style="background:none !important; border:0 !important; box-shadow:none !important; color:#b91c1c !important; height:auto !important; min-height:0 !important; padding:0 4px !important; font-size:14px !important;">&times;</button>
+          </form>
+        </span>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Printable Executive Report Output -->
+<div class="card print-sheet">
+  <div class="doc-letterhead">
+    <div class="doc-brand">
+      <div class="doc-logo-row">
+        <span class="doc-accent-bar"></span>
+        <div>
+          <div class="doc-app-name">ApexFleet</div>
+          <div class="doc-org-name">{{ request.org.name|default:"Enterprise Fleet Operations" }}</div>
+        </div>
+      </div>
+      <div class="doc-subtitle">OPERATIONAL ANALYTICS REPORT &bull; {{ report_label|upper }}</div>
+    </div>
+
+    <div class="doc-meta-box">
+      <div class="doc-ref">{{ report_label }}</div>
+      <div class="doc-timestamp">Generated: {% now "d M Y, H:i" %} EAT</div>
+      <div class="doc-timestamp">Prepared By: {{ request.user.get_full_name|default:request.user.username }}</div>
+    </div>
+  </div>
+
+  {% if summary %}
+    <div class="cards" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 0;">
+      {% for s_label, s_val in summary %}
+        <article style="background:#f8fafc;">
+          <span>{{ s_label }}</span>
+          <b>{{ s_val }}</b>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="tablewrap">
+    <table class="doc-table">
+      <thead>
+        <tr>
+          {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="{{ headers|length }}" style="text-align:center; padding:24px; color:var(--muted);">No records matched your report filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="doc-signatures">
+    <div class="sig-box">
+      <div class="sig-line" style="display:flex; align-items:flex-end; padding-bottom:4px; font-weight:700; color:#112846; font-size:13.5px;">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </div>
+      <strong>Prepared / Generated By</strong>
+      <small>{{ request.user.get_full_name|default:request.user.username }} &bull; {% now "d M Y" %}</small>
+    </div>
+    <div class="sig-box">
+      <div class="sig-line"></div>
+      <strong>Reviewed By (Operations / Finance)</strong>
+      <small>Name, Signature &amp; Date</small>
+    </div>
+    <div class="sig-box">
+      <div class="sig-line"></div>
+      <strong>Approved / Official Stamp</strong>
+      <small>ApexFleet Control Center</small>
+    </div>
+  </div>
+</div>
+{% endblock %}

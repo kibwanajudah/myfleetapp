@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign In | ApexFleet</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/apexfleet-icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261118.5">
+</head>
+<body class="login-shell suite-login-shell">
+  <main class="suite-login-card" aria-labelledby="login-title">
+    <div class="suite-login-brand">
+      <span class="suite-login-mark">A</span>
+      <span><strong>Apex</strong>Fleet</span>
+    </div>
+    <h1 id="login-title">ApexFleet Operations</h1>
+    <form method="post" class="suite-login-form">
+      {% csrf_token %}
+      {% if form.errors or form.non_field_errors %}
+        <div class="alert-error">
+          {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+          {% if not form.non_field_errors %}Invalid credentials or organization selection.{% endif %}
+        </div>
+      {% endif %}
+      <label class="sr-only" for="id_username">Username</label>
+      <input type="text" name="username" id="id_username" autofocus autocomplete="username" placeholder="Username" required>
+      <label class="sr-only" for="id_password">Password</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" placeholder="Password" required>
+      <label class="sr-only" for="id_organization">Organization</label>
+      <select name="organization" id="id_organization" required>
+        <option value="">Select organization</option>
+        <option value="all" {% if request.POST.organization == "all" %}selected{% endif %}>All Organizations (Superusers only)</option>
+        {% for org in organizations %}
+          <option value="{{ org.pk }}" {% if request.POST.organization == org.pk|stringformat:"s" %}selected{% endif %}>{{ org.name }}</option>
+        {% endfor %}
+      </select>
+      <p class="suite-login-help">Superusers may select All Organizations. Other users must select an assigned organization.</p>
+      <button type="submit" class="suite-login-button">Login</button>
+    </form>
+  </main>
+</body>
+</html>

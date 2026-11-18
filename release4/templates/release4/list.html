@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | ApexFleet{% endblock %}
+{% block content %}
+<div class="heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+  <div>
+    <h1 style="margin:0;">{{ title }}</h1>
+    <small id="relLiveCount" style="color:#64748b;">Workshops & Budgets</small>
+  </div>
+  {% if not request.is_all_orgs %}
+    <a class="button" href="{% url 'release4_new' kind %}">+ Add Record</a>
+  {% endif %}
+</div>
+
+<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;">
+  <input type="search" id="relLiveSearch" placeholder="Type to search {{ title|lower }} in real time..." style="flex:1 1 240px;height:36px;">
+  <select id="relLiveSort" style="height:36px;min-width:170px;">
+    <option value="-created">Newest First</option>
+    <option value="created">Oldest First</option>
+    <option value="alpha_asc">Name (A → Z)</option>
+    <option value="alpha_desc">Name (Z → A)</option>
+  </select>
+</div>
+
+<div class="card tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Record</th>
+        <th>Created</th>
+        <th>Updated</th>
+        <th style="text-align:right;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="relLiveBody">
+      {% for row in rows %}
+        <tr data-label="{{ row|lower }}" data-created="{{ row.created_at|date:'U' }}">
+          <td><strong>{{ row }}</strong></td>
+          <td>{{ row.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ row.updated_at|date:"Y-m-d H:i" }}</td>
+          <td style="text-align:right;">
+            {% if not request.is_all_orgs %}
+              <a class="button secondary" style="height:30px;min-height:30px;padding:0 10px;font-size:12px;" href="{% url 'release4_edit' kind row.pk %}">Edit</a>
+            {% endif %}
+            {% if not request.is_all_orgs and kind == 'invoices' and row.status == 'Matched' %}
+              <form method="post" action="{% url 'release4_approve_invoice' row.pk %}" style="display:inline;">{% csrf_token %}<button type="submit" class="button">Approve</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" style="text-align:center;padding:24px;color:#64748b;">No records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sBox = document.getElementById("relLiveSearch");
+    const sortBox = document.getElementById("relLiveSort");
+    const tbody = document.getElementById("relLiveBody");
+    const countEl = document.getElementById("relLiveCount");
+    if (!tbody) return;
+
+    function updateTable() {
+        const q = (sBox ? sBox.value : "").trim().toLowerCase();
+        const sort = sortBox ? sortBox.value : "-created";
+        const rows = Array.from(tbody.querySelectorAll("tr[data-label]"));
+        rows.sort(function (a, b) {
+            if (sort === "created") return Number(a.dataset.created || 0) - Number(b.dataset.created || 0);
+            if (sort === "alpha_asc") return (a.dataset.label || "").localeCompare(b.dataset.label || "");
+            if (sort === "alpha_desc") return (b.dataset.label || "").localeCompare(a.dataset.label || "");
+            return Number(b.dataset.created || 0) - Number(a.dataset.created || 0);
+        });
+        let shown = 0;
+        rows.forEach(function (r) {
+            tbody.appendChild(r);
+            const hit = !q || (r.textContent || "").toLowerCase().includes(q);
+            r.style.display = hit ? "" : "none";
+            if (hit) shown++;
+        });
+        if (countEl) countEl.textContent = shown + " record(s) found";
+    }
+
+    if (sBox) {
+        sBox.addEventListener("input", updateTable);
+        sBox.addEventListener("keyup", updateTable);
+    }
+    if (sortBox) sortBox.addEventListener("change", updateTable);
+});
+</script>
+{% endblock %}

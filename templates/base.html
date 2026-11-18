@@ -1,0 +1,882 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}ApexFleet{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/apexfleet-icon.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261118.11">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-family: "Segoe UI", Inter, Arial, sans-serif !important;
+            background: #f1f5f9 !important;
+            color: #1e293b !important;
+        }
+
+        /* --- Deep Navy Topbar --- */
+        header.topbar {
+            height: 54px !important;
+            min-height: 54px !important;
+            background: #123254 !important;
+            color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0 18px !important;
+            position: sticky !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            border-bottom: 1px solid #0b223b !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
+            z-index: 1000 !important;
+        }
+
+        header.topbar .topbar-left,
+        header.topbar .topbar-right {
+            display: flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+        }
+
+        header.topbar .brand {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 9px !important;
+            height: auto !important;
+            padding: 4px 6px !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-size: 18px !important;
+            font-weight: 700 !important;
+        }
+
+        header.topbar .brand img {
+            width: 24px !important;
+            height: 24px !important;
+            display: block !important;
+        }
+
+        header.topbar .top-link {
+            color: #e2e8f0 !important;
+            text-decoration: none !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            padding: 6px 9px !important;
+            border-radius: 6px !important;
+            background: transparent !important;
+        }
+
+        header.topbar .top-link:hover {
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #ffffff !important;
+        }
+
+        header.topbar #sidebarToggle {
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+            border-radius: 6px !important;
+            width: 30px !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 !important;
+            display: inline-grid !important;
+            place-items: center !important;
+            cursor: pointer !important;
+            font-size: 16px !important;
+            line-height: 1 !important;
+        }
+
+        header.topbar #sidebarToggle:hover {
+            background: rgba(255, 255, 255, 0.18) !important;
+        }
+
+        header.topbar .topbar-title {
+            color: #ffffff !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+        }
+
+        /* --- Top-Right Dropdowns --- */
+        header.topbar .org-dropdown { position: relative !important; }
+
+        header.topbar .org-dropdown > summary {
+            list-style: none !important;
+            cursor: pointer !important;
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            padding: 5px 11px !important;
+            border-radius: 7px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        header.topbar .org-dropdown > summary:hover {
+            background: rgba(255, 255, 255, 0.18) !important;
+        }
+
+        header.topbar .org-dropdown > summary::-webkit-details-marker {
+            display: none !important;
+        }
+
+        header.topbar .org-dropdown-menu {
+            position: absolute !important;
+            right: 0 !important;
+            left: auto !important;
+            top: calc(100% + 8px) !important;
+            min-width: 220px !important;
+            padding: 6px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22) !important;
+            z-index: 1200 !important;
+        }
+
+        header.topbar .org-dropdown-item {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            min-height: 36px !important;
+            padding: 8px 11px !important;
+            margin: 2px 0 !important;
+            border: 0 !important;
+            border-radius: 6px !important;
+            background: transparent !important;
+            color: #1e293b !important;
+            text-align: left !important;
+            text-decoration: none !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+
+        header.topbar .org-dropdown-item:hover {
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+        }
+
+        header.topbar .org-dropdown-item.active {
+            background: #1976d2 !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+
+        header.topbar .user-summary {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            color: #ffffff !important;
+            padding: 3px 8px !important;
+        }
+
+        header.topbar .user-avatar {
+            width: 28px !important;
+            height: 28px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 50% !important;
+            background: #e2e8f0 !important;
+            color: #123254 !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+        }
+
+        /* --- Main Layout & Left Navigation Sidebar --- */
+        .app-layout {
+            display: flex !important;
+            min-height: calc(100vh - 54px) !important;
+            width: 100% !important;
+        }
+
+        aside#nav {
+            position: relative !important;
+            inset: auto !important;
+            width: 245px !important;
+            min-width: 245px !important;
+            max-width: 245px !important;
+            min-height: calc(100vh - 54px) !important;
+            flex-shrink: 0 !important;
+            background: #ffffff !important;
+            border-right: 1px solid #dce3ec !important;
+            padding: 12px 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 2px !important;
+            box-shadow: none !important;
+            z-index: 200 !important;
+            overflow: visible !important;
+        }
+
+        /* Global Search Box in Sidebar */
+        aside#nav .nav-search-wrap {
+            position: relative !important;
+            padding: 0 10px 10px !important;
+            border-bottom: 1px solid #eef2f6 !important;
+            margin-bottom: 6px !important;
+        }
+
+        aside#nav #moduleNavSearch {
+            width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 6px 28px 6px 10px !important;
+            margin: 0 !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            background: #f8fafc !important;
+            color: #1e293b !important;
+            font-size: 13px !important;
+        }
+
+        aside#nav #moduleNavSearch:focus {
+            background: #ffffff !important;
+            border-color: #1976d2 !important;
+            outline: none !important;
+        }
+
+        aside#nav #navSearchClear {
+            position: absolute !important;
+            right: 16px !important;
+            top: 6px !important;
+            width: 22px !important;
+            height: 22px !important;
+            min-height: 22px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            color: #64748b !important;
+            font-size: 16px !important;
+            cursor: pointer !important;
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        aside#nav #globalLiveResults {
+            position: absolute !important;
+            left: 10px !important;
+            top: 42px !important;
+            width: 310px !important;
+            max-height: 400px !important;
+            overflow-y: auto !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22) !important;
+            z-index: 1500 !important;
+            display: none;
+        }
+
+        aside#nav #globalLiveResults a {
+            display: block !important;
+            padding: 9px 12px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            text-decoration: none !important;
+            color: #1e293b !important;
+            background: #ffffff !important;
+        }
+
+        aside#nav #globalLiveResults a:hover {
+            background: #eff6ff !important;
+        }
+
+        aside#nav #globalLiveResults .res-title {
+            display: block !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #123254 !important;
+        }
+
+        aside#nav #globalLiveResults .res-meta {
+            display: block !important;
+            font-size: 11px !important;
+            color: #64748b !important;
+            margin-top: 2px !important;
+        }
+
+        /* Sidebar Top-Level Items: ONLY ONE SELECTED AT A TIME */
+        aside#nav > a.nav-link,
+        aside#nav details.nav-group > summary {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            min-height: 38px !important;
+            padding: 8px 12px !important;
+            margin: 2px 8px !important;
+            border: 0 !important;
+            border-radius: 7px !important;
+            background: transparent !important;
+            color: #334155 !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+
+        aside#nav details.nav-group {
+            position: relative !important;
+            width: 100% !important;
+        }
+
+        aside#nav details.nav-group > summary {
+            list-style: none !important;
+        }
+
+        aside#nav details.nav-group > summary::-webkit-details-marker,
+        aside#nav details.nav-group > summary::before {
+            content: none !important;
+            display: none !important;
+        }
+
+        aside#nav details.nav-group > summary::after {
+            content: "▸" !important;
+            margin-left: auto !important;
+            font-size: 12px !important;
+            color: #64748b !important;
+            transition: transform 0.18s ease !important;
+            display: inline-block !important;
+        }
+
+        aside#nav details.nav-group[open] > summary::after {
+            transform: rotate(90deg) !important;
+            color: #123254 !important;
+        }
+
+        aside#nav > a.nav-link:hover,
+        aside#nav details.nav-group > summary:hover {
+            background: #f1f5f9 !important;
+            color: #123254 !important;
+        }
+
+        /* Highlight ONLY the single .nav-selected item (Dashboard OR the one open/active module) */
+        aside#nav > a.nav-link.nav-selected,
+        aside#nav details.nav-group.nav-selected > summary,
+        aside#nav details.nav-group[open] > summary {
+            background: #e0edff !important;
+            color: #123254 !important;
+            font-weight: 600 !important;
+            box-shadow: inset 3px 0 0 #1976d2 !important;
+        }
+
+        /* Icons ONLY on Dashboard and top-level modules */
+        aside#nav .nav-mod-icon {
+            width: 18px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            color: #1976d2 !important;
+            font-size: 14px !important;
+        }
+
+        /* Right-Hand Flyout Dropdown: ONLY opens when [open] is set by JS click */
+        aside#nav details.nav-group:not([open]) > .flyout {
+            display: none !important;
+        }
+
+        aside#nav details.nav-group[open] > .flyout {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 2px !important;
+            position: absolute !important;
+            left: calc(100% - 4px) !important;
+            top: 0 !important;
+            min-width: 225px !important;
+            max-height: calc(100vh - 70px) !important;
+            overflow-y: auto !important;
+            padding: 8px !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18) !important;
+            z-index: 1100 !important;
+        }
+
+        /* Submenu links inside flyout: NO ICONS, clean single-line text */
+        aside#nav .flyout a {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            min-height: 35px !important;
+            padding: 7px 12px !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 6px !important;
+            background: transparent !important;
+            color: #334155 !important;
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+        }
+
+        aside#nav .flyout a:hover {
+            background: #eff6ff !important;
+            color: #123254 !important;
+        }
+
+        aside#nav .flyout a.active {
+            background: #dbeafe !important;
+            color: #123254 !important;
+            font-weight: 600 !important;
+        }
+
+        /* --- Standardized Action Buttons --- */
+        .button, a.button, button[type="submit"], .btn-standard {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 14px !important;
+            border-radius: 7px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            cursor: pointer !important;
+            border: 1px solid #1976d2 !important;
+            background: #1976d2 !important;
+            color: #ffffff !important;
+            box-shadow: none !important;
+            white-space: nowrap !important;
+        }
+
+        .button:hover, a.button:hover, button[type="submit"]:hover {
+            background: #1565c0 !important;
+            border-color: #1565c0 !important;
+            color: #ffffff !important;
+        }
+
+        .button.secondary, a.button.secondary {
+            background: #ffffff !important;
+            color: #334155 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+
+        .button.secondary:hover, a.button.secondary:hover {
+            background: #f8fafc !important;
+            color: #0f172a !important;
+            border-color: #94a3b8 !important;
+        }
+
+        .button.danger, a.button.danger {
+            background: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-symbol {
+            width: 36px !important;
+            min-width: 36px !important;
+            height: 36px !important;
+            padding: 0 !important;
+        }
+
+        /* --- Main Content --- */
+        main.main-content {
+            flex: 1 !important;
+            min-width: 0 !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: 22px 26px !important;
+            background: #f1f5f9 !important;
+        }
+
+        .messages { margin-bottom: 15px !important; }
+        .message {
+            padding: 11px 15px !important;
+            margin-bottom: 8px !important;
+            border-radius: 7px !important;
+            background: #e0f2fe !important;
+            color: #075985 !important;
+            border: 1px solid #bae6fd !important;
+        }
+
+        body.sidebar-collapsed aside#nav { display: none !important; }
+
+        @media (max-width: 768px) {
+            header.topbar { padding: 0 10px !important; }
+            header.topbar .topbar-title { display: none !important; }
+            aside#nav { width: 220px !important; min-width: 220px !important; }
+            aside#nav details.nav-group[open] > .flyout {
+                position: static !important;
+                box-shadow: none !important;
+                border: 0 !important;
+                padding-left: 22px !important;
+            }
+            main.main-content { padding: 14px !important; }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <a href="{% url 'dashboard' %}" class="brand">
+            <img src="{% static 'img/apexfleet-icon.svg' %}" alt="">
+            ApexFleet
+        </a>
+        <button type="button" id="sidebarToggle" aria-label="Toggle sidebar">«</button>
+        {% if request.user.is_staff or request.user.is_superuser %}
+        <a href="{% url 'admin:index' %}" class="top-link">⚙ Setup</a>
+        {% endif %}
+        <a href="{% url 'module_list' 'reports' %}" class="top-link">▥ Reports</a>
+    </div>
+
+    <div class="topbar-title">
+        {% block header_title %}Control Center{% endblock %}
+    </div>
+
+    <div class="topbar-right">
+        {% if request.user.is_authenticated %}
+            {% if request.can_switch_org %}
+            <details class="org-dropdown">
+                <summary>
+                    {% if request.is_all_orgs %}
+                        All Organizations
+                    {% elif request.org %}
+                        {{ request.org.name }}
+                    {% else %}
+                        Select Organization
+                    {% endif %}
+                    ▾
+                </summary>
+                <form method="post" action="{% url 'switch_organization' %}" class="org-dropdown-menu">
+                    {% csrf_token %}
+                    {% if request.user.is_superuser %}
+                    <button type="submit" name="organization_id" value="all" class="org-dropdown-item {% if request.is_all_orgs %}active{% endif %}">
+                        All Organizations
+                    </button>
+                    {% endif %}
+                    {% for o in request.all_orgs %}
+                    <button type="submit" name="organization_id" value="{{ o.pk }}" class="org-dropdown-item {% if not request.is_all_orgs and request.org.pk == o.pk %}active{% endif %}">
+                        {{ o.name }}
+                    </button>
+                    {% endfor %}
+                </form>
+            </details>
+            {% elif request.org %}
+                <span>{{ request.org.name }}</span>
+            {% endif %}
+
+            <details class="org-dropdown">
+                <summary class="user-summary">
+                    <span class="user-avatar">{{ request.user.username|slice:":1"|upper }}</span>
+                    <span>
+                        <span style="display:block;font-size:12px;font-weight:600;">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </span>
+                        <span style="display:block;font-size:10px;color:#cbd5e1;">
+                            {% if request.user.is_superuser %}System Admin{% else %}Operator{% endif %}
+                        </span>
+                    </span>
+                </summary>
+                <div class="org-dropdown-menu">
+                    {% if request.user.is_staff %}
+                    <a href="{% url 'admin:index' %}" class="org-dropdown-item">Admin &amp; Settings</a>
+                    {% endif %}
+                    {% if request.user.is_superuser %}
+                    <a href="{% url 'admin:fleet_navigationitem_changelist' %}" class="org-dropdown-item">Organize Modules</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="org-dropdown-item" style="color:#dc2626;">Sign Out</button>
+                    </form>
+                </div>
+            </details>
+        {% endif %}
+    </div>
+</header>
+
+<div class="app-layout">
+    {% if request.user.is_authenticated %}
+    <aside id="nav">
+        <div class="nav-search-wrap">
+            <input type="search"
+                   id="moduleNavSearch"
+                   data-search-url="{% url 'live_search' %}"
+                   placeholder="Global search (modules & records)..."
+                   autocomplete="off">
+            <button type="button" id="navSearchClear" aria-label="Clear search">&times;</button>
+            <div id="globalLiveResults"></div>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.path == '/' %}nav-selected{% endif %}">
+            <span class="nav-mod-icon">▦</span>
+            <span>Dashboard</span>
+        </a>
+
+        {% for grp in request.nav_groups %}
+        <details class="nav-group" data-group-key="{{ grp.key }}">
+            <summary>
+                <span class="nav-mod-icon">
+                    {% if grp.key == "assets" %}◈{% elif grp.key == "safety" %}✓{% elif grp.key == "operations" %}⇄{% else %}▦{% endif %}
+                </span>
+                <span>{{ grp.title }}</span>
+            </summary>
+
+            <div class="flyout">
+                {% for it in grp.items %}
+                <a href="{{ it.url_path }}"
+                   class="{% if it.url_path != '/' and it.url_path in request.path %}active{% endif %}">
+                    {{ it.label }}
+                </a>
+                {% endfor %}
+            </div>
+        </details>
+        {% endfor %}
+    </aside>
+    {% endif %}
+
+    <main class="main-content">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const nav = document.getElementById("nav");
+    const dashboardLink = nav ? nav.querySelector("a.nav-link") : null;
+    const navGroups = nav ? Array.from(nav.querySelectorAll("details.nav-group")) : [];
+
+    // Helper: Ensure strictly ONE item is selected/open across the entire sidebar
+    function selectSingleNavItem(activeElement) {
+        if (dashboardLink) {
+            dashboardLink.classList.remove("nav-selected");
+        }
+        navGroups.forEach(function (grp) {
+            if (grp !== activeElement) {
+                grp.removeAttribute("open");
+                grp.classList.remove("nav-selected", "has-active");
+            }
+        });
+        if (activeElement) {
+            activeElement.classList.add("nav-selected");
+        }
+    }
+
+    // Initial state on page load: match the single group containing the active page (never on "/")
+    const currentPath = window.location.pathname;
+    if (currentPath === "/") {
+        selectSingleNavItem(dashboardLink);
+    } else {
+        let matchedGroup = null;
+        navGroups.forEach(function (grp) {
+            const activeChild = grp.querySelector(".flyout a.active");
+            if (activeChild && !matchedGroup) {
+                matchedGroup = grp;
+            }
+        });
+        if (matchedGroup) {
+            // Highlight the active module in sidebar, keep flyout closed until clicked
+            selectSingleNavItem(matchedGroup);
+        } else {
+            selectSingleNavItem(null);
+        }
+    }
+
+    // Intercept summary clicks so opening a new module immediately closes & deselects the previous one
+    navGroups.forEach(function (grp) {
+        const summary = grp.querySelector("summary");
+        if (!summary) return;
+
+        summary.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const isCurrentlyOpen = grp.hasAttribute("open");
+
+            if (isCurrentlyOpen) {
+                grp.removeAttribute("open");
+                grp.classList.remove("nav-selected");
+                // Restore highlight to current page's route if applicable
+                if (currentPath === "/" && dashboardLink) {
+                    dashboardLink.classList.add("nav-selected");
+                }
+            } else {
+                selectSingleNavItem(grp);
+                grp.setAttribute("open", "");
+            }
+        });
+    });
+
+    // Close open flyouts when clicking outside #nav or pressing Escape
+    document.addEventListener("click", function (event) {
+        if (nav && !nav.contains(event.target)) {
+            navGroups.forEach(function (grp) {
+                grp.removeAttribute("open");
+                // Keep highlight only on the module owning the current URL
+                const ownsCurrentPage = currentPath !== "/" && grp.querySelector(".flyout a.active");
+                grp.classList.toggle("nav-selected", Boolean(ownsCurrentPage));
+            });
+            if (currentPath === "/" && dashboardLink) {
+                dashboardLink.classList.add("nav-selected");
+            }
+        }
+
+        document.querySelectorAll("details.org-dropdown[open]").forEach(function (dropdown) {
+            if (!dropdown.contains(event.target)) {
+                dropdown.removeAttribute("open");
+            }
+        });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            navGroups.forEach(function (grp) { grp.removeAttribute("open"); });
+            const resBox = document.getElementById("globalLiveResults");
+            if (resBox) resBox.style.display = "none";
+        }
+    });
+
+    // --- Real-Time Global Search (Modules + Live Database Records) ---
+    const searchInput = document.getElementById("moduleNavSearch");
+    const clearBtn = document.getElementById("navSearchClear");
+    const resultsBox = document.getElementById("globalLiveResults");
+    let searchTimer = null;
+    let searchController = null;
+
+    function escapeHtml(str) {
+        return String(str || "").replace(/[&<>'"]/g, function (ch) {
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"}[ch];
+        });
+    }
+
+    function runGlobalSearch() {
+        if (!searchInput) return;
+        const raw = searchInput.value.trim();
+        const q = raw.toLowerCase();
+
+        if (clearBtn) {
+            clearBtn.style.display = raw ? "flex" : "none";
+        }
+
+        // 1. Filter sidebar navigation modules in real time
+        navGroups.forEach(function (group) {
+            let matches = 0;
+            const groupTitle = (group.querySelector("summary")?.textContent || "").toLowerCase();
+            const groupHit = !q || groupTitle.includes(q);
+
+            group.querySelectorAll(".flyout a").forEach(function (link) {
+                const hit = groupHit || link.textContent.toLowerCase().includes(q);
+                link.style.display = hit ? "flex" : "none";
+                if (hit) matches++;
+            });
+
+            group.style.display = matches > 0 ? "" : "none";
+            if (!q) {
+                group.removeAttribute("open");
+            }
+        });
+
+        // 2. Query /api/live-search/ for instant cross-module records
+        if (!resultsBox) return;
+        if (raw.length < 2) {
+            resultsBox.style.display = "none";
+            resultsBox.innerHTML = "";
+            return;
+        }
+
+        const endpoint = searchInput.dataset.searchUrl || "/api/live-search/";
+        if (searchController) searchController.abort();
+        searchController = new AbortController();
+
+        resultsBox.style.display = "block";
+        resultsBox.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:#64748b;">Searching records…</div>';
+
+        fetch(endpoint + "?q=" + encodeURIComponent(raw), {
+            headers: {"X-Requested-With": "XMLHttpRequest"},
+            credentials: "same-origin",
+            signal: searchController.signal
+        })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+            const items = data.results || [];
+            if (!items.length) {
+                resultsBox.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:#64748b;">No matching records found.</div>';
+                return;
+            }
+            resultsBox.innerHTML = items.map(function (it) {
+                return '<a href="' + escapeHtml(it.url) + '">' +
+                       '<span class="res-title">' + escapeHtml(it.label) + '</span>' +
+                       '<span class="res-meta">' + escapeHtml(it.subtitle) + '</span>' +
+                       '</a>';
+            }).join("");
+        })
+        .catch(function (err) {
+            if (err.name !== "AbortError") {
+                resultsBox.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:#b91c1c;">Search error</div>';
+            }
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(runGlobalSearch, 150);
+        });
+        searchInput.addEventListener("keyup", function () {
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(runGlobalSearch, 150);
+        });
+        searchInput.addEventListener("search", runGlobalSearch);
+    }
+
+    if (clearBtn && searchInput) {
+        clearBtn.addEventListener("click", function () {
+            searchInput.value = "";
+            runGlobalSearch();
+            searchInput.focus();
+        });
+    }
+
+    // Sidebar collapse toggle
+    const toggleBtn = document.getElementById("sidebarToggle");
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+            document.body.classList.toggle("sidebar-collapsed");
+            toggleBtn.textContent = document.body.classList.contains("sidebar-collapsed") ? "»" : "«";
+        });
+    }
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

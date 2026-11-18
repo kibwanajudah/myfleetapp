@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load status_tags %}
+{% block content %}
+<div class="heading">
+  <div>
+    <h1>Control Center</h1>
+    <small style="color: var(--muted);">Live fleet readiness, preventive maintenance queue, and operational spend</small>
+  </div>
+</div>
+
+<!-- Top-Accented Split KPI Summary Cards -->
+<div class="pro-kpi-grid">
+  <a href="{% url 'module_list' 'maintenance' %}" class="pro-kpi-card accent-navy">
+    <div class="pro-kpi-top">
+      <span class="pro-kpi-title">Equipment Due</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <div class="pro-kpi-num">{{ due_total }}</div>
+    <div class="pro-kpi-split">
+      <span class="txt-red">{{ overdue_pm }} Overdue</span>
+      <span class="split-div">|</span>
+      <span class="txt-amber">{{ duesoon_pm }} Soon Due</span>
+    </div>
+  </a>
+
+  <a href="{% url 'module_list' 'item' %}" class="pro-kpi-card accent-orange">
+    <div class="pro-kpi-top">
+      <span class="pro-kpi-title">Inventory Low</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    </div>
+    <div class="pro-kpi-num">{{ inv_low_total }}</div>
+    <div class="pro-kpi-split">
+      <span class="txt-red">{{ out_of_stock }} Out of Stock</span>
+      <span class="split-div">|</span>
+      <span class="txt-amber">{{ low_stock_cnt }} Low Stock</span>
+    </div>
+  </a>
+
+  <a href="{% url 'module_list' 'driver' %}" class="pro-kpi-card accent-blue">
+    <div class="pro-kpi-top">
+      <span class="pro-kpi-title">Drivers Compliance</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div class="pro-kpi-num">{{ drv_due_total }}</div>
+    <div class="pro-kpi-split">
+      <span class="txt-red">{{ expired_drv }} Expired</span>
+      <span class="split-div">|</span>
+      <span class="txt-amber">{{ expiring_drv }} Expiring Soon</span>
+    </div>
+  </a>
+
+  <a href="{% url 'module_list' 'vehicle' %}" class="pro-kpi-card accent-green">
+    <div class="pro-kpi-top">
+      <span class="pro-kpi-title">Total Fleet</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+    </div>
+    <div class="pro-kpi-num">{{ vehicles }}</div>
+    <div class="pro-kpi-split">
+      <span class="txt-green">{{ drivers }} Active Drivers</span>
+      <span class="split-div">|</span>
+      <span class="txt-red">{{ unsafe }} Unsafe</span>
+    </div>
+  </a>
+</div>
+
+<!-- Main 2-Column Workspace: Actionable Queue (Left) + Visual Charts (Right) -->
+<div class="pro-dash-cols">
+  <!-- Left Column: Actionable Maintenance & Defect Queue -->
+  <div class="card" style="padding: 18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:15.5px;">Maintenance &amp; Defect Action Queue</h3>
+      <a href="{% url 'module_list' 'workorder' %}" class="link-btn" style="font-size:12.5px;">All Work Orders →</a>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Unit #</th>
+            <th>Due Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in due_queue %}
+            <tr>
+              <td>
+                <a href="{% url 'module_detail' 'vehicle' q.vehicle.pk %}" class="link-btn">{{ q.vehicle.registration_no }}</a>
+                <div style="font-size:12px; color:var(--muted);">{{ q.vehicle.make }} {{ q.vehicle.model }}</div>
+              </td>
+              <td>
+                <span class="status-dot {% if q.is_urgent %}dot-red{% else %}dot-amber{% endif %}"></span>
+                <span style="font-size:13px; font-weight:600;">{{ q.reason }}</span>
+              </td>
+              <td style="text-align:right;">
+                {% if request.perms.can_create %}
+                  <a href="{% url 'module_new' 'workorder' %}?vehicle={{ q.vehicle.pk }}" class="btn-issue-wo">Issue WO</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3" style="text-align:center; padding:26px; color:var(--muted);">
+                All vehicles are up to date on scheduled maintenance and defects.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right Column: Work Orders & Orders Donut Charts + 6-Month Spend Bar Chart -->
+  <div style="display:flex; flex-direction:column; gap:18px;">
+    <div class="pro-donut-pair">
+      <div class="card" style="padding: 16px;">
+        <h4 style="margin:0 0 12px; font-size:14px; color:#334155;">Work Orders</h4>
+        <div class="donut-wrap">
+          <div class="donut-ring" style="background: conic-gradient(#22c55e 0% {{ wo_open_pct }}%, #e87722 {{ wo_open_pct }}% 100%);">
+            <div class="donut-hole">{{ wo_tot }}</div>
+          </div>
+          <div class="donut-legend">
+            <div><span class="leg-box" style="background:#22c55e;"></span> {{ wo_open }} Open</div>
+            <div><span class="leg-box" style="background:#e87722;"></span> {{ wo_prog }} In Progress</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 16px;">
+        <h4 style="margin:0 0 12px; font-size:14px; color:#334155;">Customer Orders</h4>
+        <div class="donut-wrap">
+          <div class="donut-ring" style="background: conic-gradient(#3b82f6 0% {{ ord_conf_pct }}%, #10b981 {{ ord_conf_pct }}% 100%);">
+            <div class="donut-hole">{{ ord_tot }}</div>
+          </div>
+          <div class="donut-legend">
+            <div><span class="leg-box" style="background:#3b82f6;"></span> {{ ord_conf }} Confirmed</div>
+            <div><span class="leg-box" style="background:#10b981;"></span> {{ ord_disp }} Dispatched</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-Month Fleet Spend Bar Chart -->
+    <div class="card" style="padding: 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h4 style="margin:0; font-size:14.5px; color:#334155;">Monthly Fleet Cost (Fuel &amp; Maintenance)</h4>
+        <a href="{% url 'reports' %}?type=fuel" class="link-btn" style="font-size:12px;">Full Report →</a>
+      </div>
+      <div class="bar-chart">
+        {% for b in monthly_bars %}
+          <div class="bar-col">
+            <div class="bar-val">{{ b.amount|fmt1 }}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="height: {{ b.height_pct }}%;"></div>
+            </div>
+            <div class="bar-lbl">{{ b.label }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

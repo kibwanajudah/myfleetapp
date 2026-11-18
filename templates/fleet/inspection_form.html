@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading">
+  <div>
+    <h1>{{ title }}</h1>
+    <small style="color: var(--muted);">Select inspection type to load its checklist or add custom check fields below</small>
+  </div>
+  <div class="heading-actions" style="display:flex;gap:8px;align-items:center;">
+    <button type="submit" form="apexfleet-inspection-form" class="button js-save-button">Save Inspection</button>
+    <a class="button secondary btn-symbol" href="{% url 'module_list' 'inspection' %}" title="Back to Inspections" aria-label="Back to Inspections">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+  </a>
+  </div>
+</div>
+
+<form id="apexfleet-inspection-form" method="post" class="card">
+  {% csrf_token %}
+  <div class="cards" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 0;">
+    <div>
+      <label><strong>Inspection Type</strong>
+        <select name="inspection_type" onchange="window.location.href='?type=' + this.value">
+          <option value="PreTrip" {% if selected_type == 'PreTrip' %}selected{% endif %}>Pre-Trip</option>
+          <option value="PreMobilisation" {% if selected_type == 'PreMobilisation' %}selected{% endif %}>Pre-Mobilisation</option>
+          <option value="Technical" {% if selected_type == 'Technical' %}selected{% endif %}>Technical Checklist</option>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label><strong>Vehicle</strong>
+        <select name="vehicle" required>
+          <option value="">-- Select Vehicle --</option>
+          {% for v in vehicles %}<option value="{{ v.pk }}">{{ v }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div>
+      <label><strong>Driver / Inspector</strong>
+        <select name="driver" required>
+          <option value="">-- Select Driver --</option>
+          {% for d in drivers %}<option value="{{ d.pk }}">{{ d }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div>
+      <label><strong>Current Odometer (KM)</strong>
+        <input type="number" step="0.1" min="0" name="odometer_km" placeholder="e.g. 89621.0">
+      </label>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin: 18px 0 12px;">
+    <h3 style="margin:0;">{{ template.name }} (v{{ template.version }})</h3>
+    <button type="button" class="button secondary" onclick="addCustomCheckRow()">+ Add Custom Field</button>
+  </div>
+
+  <div class="tablewrap">
+    <table id="checklistTable">
+      <thead>
+        <tr>
+          <th style="width:45px">#</th>
+          <th>Inspection Item</th>
+          <th style="width:125px">Fail Severity</th>
+          <th style="width:230px">Result</th>
+          <th>Comment / Defect Note (Required if Fail)</th>
+        </tr>
+      </thead>
+      <tbody id="checklistBody">
+        {% for item in items %}
+        <tr>
+          <td>{{ item.display_order }}</td>
+          <td><strong>{{ item.label }}</strong></td>
+          <td><span class="tag">{{ item.severity_on_fail }}</span></td>
+          <td>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <label style="margin:0; font-weight:600; color:#15803d;"><input type="radio" name="res_{{ item.pk }}" value="Pass" checked style="width:auto; display:inline;"> Pass</label>
+              <label style="margin:0; font-weight:600; color:#b91c1c;"><input type="radio" name="res_{{ item.pk }}" value="Fail" style="width:auto; display:inline;"> Fail</label>
+              <label style="margin:0; font-weight:600; color:#475569;"><input type="radio" name="res_{{ item.pk }}" value="NA" style="width:auto; display:inline;"> N/A</label>
+            </div>
+          </td>
+          <td>
+            <input type="text" name="cmt_{{ item.pk }}" placeholder="Describe issue if failed..." style="margin-top:0;">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px; display:flex; gap:10px;">
+    <button type="submit" class="button js-save-button">Save Inspection</button>
+    <a href="{% url 'module_list' 'inspection' %}" class="button secondary">Cancel</a>
+  </div>
+</form>
+
+<script>
+function addCustomCheckRow() {
+  const tbody = document.getElementById('checklistBody');
+  const rowNum = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.style.background = '#fffbeb';
+  tr.innerHTML = `
+    <td>${rowNum}</td>
+    <td><input type="text" name="custom_label[]" placeholder="Enter custom inspection check item..." required style="margin-top:0;"></td>
+    <td>
+      <select name="custom_severity[]" style="margin-top:0; padding:8px;">
+        <option value="Minor">Minor</option>
+        <option value="Major" selected>Major</option>
+        <option value="Critical">Critical</option>
+      </select>
+    </td>
+    <td>
+      <select name="custom_result[]" style="margin-top:0; padding:8px;">
+        <option value="Pass" selected>Pass</option>
+        <option value="Fail">Fail</option>
+        <option value="NA">N/A</option>
+      </select>
+    </td>
+    <td style="display:flex; gap:6px; align-items:center;">
+      <input type="text" name="custom_comment[]" placeholder="Comment if Fail..." style="margin-top:0;">
+      <button type="button" class="button secondary" onclick="this.closest('tr').remove()" title="Remove row" style="padding:8px 10px;">&times;</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+}
+</script>
+{% endblock %}

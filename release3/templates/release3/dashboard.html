@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Procurement & Tyres | ApexFleet{% endblock %}{% block content %}
+<div class="heading"><h1>Procurement & Tyres</h1><small>Tyres, vendors, procurement and reminders</small></div>
+<div class="r3-kpis"><div class="card"><b>Tyres</b><strong>{{ tyres }}</strong></div><div class="card"><b>Replace flagged</b><strong>{{ tyres_replace }}</strong></div><div class="card"><b>Requests pending</b><strong>{{ requests_pending }}</strong></div><div class="card"><b>Orders due soon</b><strong>{{ orders_due }}</strong></div></div>
+<div class="r3-links">
+<a href="{% url 'release3_records' 'tyres' %}">Tyre register</a><a href="{% url 'release3_records' 'fitments' %}">Fitments</a><a href="{% url 'release3_records' 'tyre-inspections' %}">Tyre inspections</a><a href="{% url 'release3_records' 'vendors' %}">Vendor profiles</a><a href="{% url 'release3_records' 'purchase-requests' %}">Purchase requests</a><a href="{% url 'release3_records' 'purchase-orders' %}">Purchase orders</a><a href="{% url 'release3_records' 'goods-receipts' %}">Goods receipts</a><a href="{% url 'release3_records' 'reminder-rules' %}">Reminder rules</a>
+</div>
+{% endblock %}

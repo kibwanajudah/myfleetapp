@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load status_tags %}
+{% block content %}
+<div class="heading no-print">
+  <div>
+    <h1>{{ title }}</h1>
+    <small style="color: var(--muted);">{{ request.org.name|default:"ApexFleet" }} &bull; Official Record Sheet</small>
+  </div>
+  <div class="action-group">
+    {% if kind == 'vehicle' %}
+      <a class="button secondary" href="{% url 'vehicle_certificates' obj.pk %}">+ Certificates</a>
+    {% endif %}
+    {% if kind == 'driver' %}
+      <a class="button secondary" href="{% url 'driver_certificates' obj.pk %}">+ Certificates</a>
+    {% endif %}
+    <a class="button secondary btn-symbol" href="{% url 'module_list' kind %}" title="Back to List" aria-label="Back to List">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </a>
+    {% if obj.editable|default_if_none:True %}
+      <a class="button secondary btn-symbol" href="{% url 'module_edit' kind obj.pk %}" title="Edit Record" aria-label="Edit Record">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </a>
+    {% endif %}
+    {% if request.user.is_superuser or request.user.is_staff or request.perms.can_approve %}
+      {% if obj.editable|default_if_none:True %}
+        <a class="button secondary btn-symbol" href="{% url 'module_delete' kind obj.pk %}" title="Delete Record" aria-label="Delete Record" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </a>
+      {% endif %}
+    {% endif %}
+    <button type="button" class="button btn-symbol" onclick="window.print()" title="Print / Save PDF" aria-label="Print / Save PDF">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="card print-sheet">
+  <!-- Executive Document Letterhead -->
+  <div class="doc-letterhead">
+    <div class="doc-brand">
+      <div class="doc-logo-row">
+        <span class="doc-accent-bar"></span>
+        <div>
+          <div class="doc-app-name">ApexFleet</div>
+          <div class="doc-org-name">{{ request.org.name|default:"Enterprise Fleet Operations" }}</div>
+        </div>
+      </div>
+      <div class="doc-subtitle">FLEET &amp; LOGISTICS MANAGEMENT SYSTEM &bull; {{ title|upper }}</div>
+    </div>
+
+    <div class="doc-meta-box">
+      <div class="doc-ref">{{ obj }}</div>
+      {% if obj.status %}
+        <div style="margin: 6px 0;">
+          <span class="tag {{ obj.status|status_badge }}">{{ obj.status }}</span>
+        </div>
+      {% endif %}
+      <div class="doc-timestamp">Generated: {% now "d M Y, H:i" %} EAT</div>
+      <div class="doc-timestamp">By: {{ request.user.get_full_name|default:request.user.username }}</div>
+    </div>
+  </div>
+
+  <!-- Interactive Status Tracker (Hidden when printing) -->
+  <div class="no-print">
+    {% include "fleet/_status_tracker.html" %}
+  </div>
+
+  <!-- Structured Record Details -->
+  <div class="doc-section-title">Record Summary &amp; Specifications</div>
+  <div class="detail-grid">
+    {% for label, value in fields %}
+      <div class="detail-item">
+        <span class="detail-label">{{ label }}</span>
+        <span class="detail-value">{{ value|default:"—" }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if inspection_results %}
+    <div class="doc-section-title">DVIR Pre-Trip Safety Checklist Results</div>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th style="width:42px;">#</th>
+          <th>Inspection Item</th>
+          <th style="width:110px;">Result</th>
+          <th>Notes / Defect Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in inspection_results %}
+          <tr>
+            <td>{{ r.item.display_order }}</td>
+            <td>{{ r.item.label }}</td>
+            <td><span class="tag {{ r.result|status_badge }}">{{ r.get_result_display }}</span></td>
+            <td>{{ r.comment|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if safety_checks %}
+    <div class="doc-section-title">Pre-Departure Driver Road Safety Verification ({{ obj.safety_score }}/8 Passed)</div>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th style="width:42px;">#</th>
+          <th>Road Safety Question</th>
+          <th style="width:130px;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for label, passed in safety_checks %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ label }}</td>
+            <td>
+              {% if passed %}
+                <span class="tag badge-green">YES (Verified)</span>
+              {% else %}
+                <span class="tag badge-red">NO (Hold)</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  
+  
+  {% if vehicle_certs is not None %}
+    <div class="doc-section-title">Vehicle Insurance &amp; Compliance Certificates</div>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>Certificate Type</th>
+          <th>Policy / Ref No.</th>
+          <th>Issuing Authority</th>
+          <th>Issued</th>
+          <th>Expiry Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in vehicle_certs %}
+          <tr>
+            <td><strong>{% if c.certificate_type == 'Other' and c.custom_title %}{{ c.custom_title }}{% else %}{{ c.get_certificate_type_display }}{% endif %}</strong></td>
+            <td>{{ c.certificate_no }}</td>
+            <td>{{ c.issuing_authority|default:"—" }}</td>
+            <td>{{ c.issued_date|date:"Y-m-d"|default:"—" }}</td>
+            <td>{{ c.expiry_date|date:"Y-m-d" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="color:var(--muted);">No vehicle certificates uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if driver_certs is not None %}
+    <div class="doc-section-title">Driver Licences &amp; Compliance Certificates</div>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>Certificate Type</th>
+          <th>Certificate No.</th>
+          <th>Issuing Authority</th>
+          <th>Issued</th>
+          <th>Expiry Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in driver_certs %}
+          <tr>
+            <td><strong>{% if c.certificate_type == 'Other' and c.custom_title %}{{ c.custom_title }}{% else %}{{ c.get_certificate_type_display }}{% endif %}</strong></td>
+            <td>{{ c.certificate_no }}</td>
+            <td>{{ c.issuing_authority|default:"—" }}</td>
+            <td>{{ c.issued_date|date:"Y-m-d"|default:"—" }}</td>
+            <td>{{ c.expiry_date|date:"Y-m-d" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="color:var(--muted);">No additional certificates uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% include "fleet/_status_timeline.html" %}
+  {% include "fleet/_audit_trail.html" %}
+
+  <!-- Formal Print Sign-Off Footer -->
+  <div class="doc-signatures">
+    <div class="sig-box">
+      <div class="sig-line" style="display:flex; align-items:flex-end; padding-bottom:4px; font-weight:700; color:#112846; font-size:13.5px;">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </div>
+      <strong>Prepared / Submitted By</strong>
+      <small>{{ request.user.get_full_name|default:request.user.username }} &bull; {% now "d M Y" %}</small>
+    </div>
+    <div class="sig-box">
+      <div class="sig-line"></div>
+      <strong>Verified By (Supervisor / Dispatcher)</strong>
+      <small>Name, Signature &amp; Date</small>
+    </div>
+    <div class="sig-box">
+      <div class="sig-line"></div>
+      <strong>Approved / Official Stamp</strong>
+      <small>ApexFleet Control Center</small>
+    </div>
+  </div>
+</div>
+{% endblock %}

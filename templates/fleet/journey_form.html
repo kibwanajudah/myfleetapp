@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading">
+  <div>
+    <h1>{{ title }}</h1>
+    <small style="color: var(--muted);">Complete trip routing and the mandatory 8-point pre-departure road safety questionnaire</small>
+  </div>
+  <div class="heading-actions" style="display:flex;gap:8px;align-items:center;">
+    <button type="submit" form="apexfleet-journey-form" class="button js-save-button">Save Journey Plan</button>
+    <a class="button secondary btn-symbol" href="{% url 'module_list' 'journey' %}" title="Back" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
+  </div>
+</div>
+
+<form id="apexfleet-journey-form" method="post" class="card form-card" style="max-width: 1050px;">
+  {% csrf_token %}
+
+  <h3 style="margin-top:0; border-bottom:1px solid var(--border); padding-bottom:8px;">1. Trip &amp; Route Details</h3>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Vehicle <span class="req">*</span></label>
+      <select name="vehicle" required>
+        <option value="">-- Select Vehicle --</option>
+        {% for v in vehicles %}
+          <option value="{{ v.pk }}" {% if obj and obj.vehicle_id == v.pk %}selected{% endif %}>{{ v }} ({{ v.status }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Assigned Driver <span class="req">*</span></label>
+      <select name="driver" required>
+        <option value="">-- Select Driver --</option>
+        {% for d in drivers %}
+          <option value="{{ d.pk }}" {% if obj and obj.driver_id == d.pk %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Departure Site / Origin <span class="req">*</span></label>
+      <input type="text" name="origin" value="{{ obj.origin|default:'' }}" placeholder="e.g. Kampala Pool Fleet" required>
+    </div>
+
+    <div class="form-group">
+      <label>Destination Site <span class="req">*</span></label>
+      <input type="text" name="destination" value="{{ obj.destination|default:'' }}" placeholder="e.g. Tilenga Base Camp - Buliisa" required>
+    </div>
+
+    <div class="form-group">
+      <label>Planned Departure <span class="req">*</span></label>
+      <input type="datetime-local" name="planned_departure" value="{% if obj.planned_departure %}{{ obj.planned_departure|date:'Y-m-d\TH:i' }}{% endif %}" required>
+    </div>
+
+    <div class="form-group">
+      <label>Estimated Arrival (ETA) <span class="req">*</span></label>
+      <input type="datetime-local" name="estimated_arrival" value="{% if obj.estimated_arrival %}{{ obj.estimated_arrival|date:'Y-m-d\TH:i' }}{% endif %}" required>
+    </div>
+
+    <div class="form-group">
+      <label>Trip Purpose <span class="req">*</span></label>
+      <input type="text" name="purpose" value="{{ obj.purpose|default:'' }}" placeholder="e.g. Field equipment delivery / Staff rotation" required>
+    </div>
+
+    <div class="form-group">
+      <label>Route Risk Rating</label>
+      <select name="risk_level">
+        <option value="Low" {% if obj.risk_level == 'Low' %}selected{% endif %}>Low Risk (Daylight, paved main road)</option>
+        <option value="Medium" {% if obj.risk_level == 'Medium' %}selected{% endif %}>Medium Risk (Long distance / murram / heavy rain)</option>
+        <option value="High" {% if obj.risk_level == 'High' %}selected{% endif %}>High Risk (Night driving / heavy load / remote)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Number of Passengers</label>
+      <input type="number" min="0" name="passenger_count" value="{{ obj.passenger_count|default:0 }}">
+    </div>
+
+    <div class="form-group">
+      <label>Journey Status</label>
+      <select name="status">
+        <option value="Submitted" {% if obj.status == 'Submitted' %}selected{% endif %}>Pending Approval</option>
+        <option value="Approved" {% if obj.status == 'Approved' %}selected{% endif %}>Approved / Cleared to Depart</option>
+        <option value="InTransit" {% if obj.status == 'InTransit' %}selected{% endif %}>In Transit</option>
+        <option value="Completed" {% if obj.status == 'Completed' %}selected{% endif %}>Completed / Arrived Safely</option>
+        <option value="Rejected" {% if obj.status == 'Rejected' %}selected{% endif %}>Rejected / Safety Hold</option>
+      </select>
+    </div>
+
+    <div class="form-group span-2">
+      <label>Approved Waypoints / Rest Stops</label>
+      <input type="text" name="waypoints" value="{{ obj.waypoints|default:'' }}" placeholder="e.g. Luweero -> Nakasongola -> Masindi -> Buliisa">
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px; border-bottom:1px solid var(--border); padding-bottom:8px;">2. Pre-Departure Driver Road Safety Questionnaire</h3>
+  <p style="color: var(--muted); font-size: 13px; margin-top: 0;">All 8 road safety checks must be verified before departure. Any "No" answer automatically places the journey on safety hold.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:45px;">#</th>
+          <th>Road Safety Question</th>
+          <th style="width:190px;">Driver Response</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q_name, q_label, q_val in safety_questions %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong>{{ q_label }}</strong></td>
+          <td>
+            <div style="display:flex; gap:16px; align-items:center;">
+              <label style="margin:0; color:#15803d; font-weight:700;">
+                <input type="radio" name="{{ q_name }}" value="yes" {% if q_val %}checked{% endif %} style="width:auto; display:inline;"> Yes
+              </label>
+              <label style="margin:0; color:#b91c1c; font-weight:700;">
+                <input type="radio" name="{{ q_name }}" value="no" {% if not q_val %}checked{% endif %} style="width:auto; display:inline;"> No
+              </label>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-group" style="margin-top: 16px;">
+    <label>Driver / Supervisor Safety Remarks</label>
+    <textarea name="driver_declaration_notes" rows="2" placeholder="Note any route hazards, weather warnings, or fatigue mitigation measures...">{{ obj.driver_declaration_notes|default:'' }}</textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="button js-save-button">Save Journey Plan</button>
+    <a href="{% url 'module_list' 'journey' %}" class="button secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

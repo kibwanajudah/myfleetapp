@@ -1,0 +1,22 @@
+{% if status_steps %}
+<div class="progress-box">
+  <div class="progress-steps">
+    {% for st_name, st_state in status_steps %}
+      <div class="step-pill {{ st_state }}"><span class="step-num">{{ forloop.counter }}</span> {{ st_name }}</div>
+    {% endfor %}
+  </div>
+  <form method="post" action="{% url 'advance_status' kind obj.pk %}" class="status-controls no-print">
+    {% csrf_token %}
+    {% if next_status %}
+      <button type="submit" name="to_status" value="{{ next_status }}" class="button">Advance to {{ next_status }} →</button>
+    {% endif %}
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-left:auto;">
+      <input type="text" name="status_note" placeholder="Optional note..." style="width:200px; margin-top:0; padding:8px 10px;">
+      <select name="to_status" style="width:auto; margin-top:0; padding:8px 10px;">
+        {% for val, lbl in status_choices %}<option value="{{ val }}" {% if obj.status == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="button secondary">Update</button>
+    </div>
+  </form>
+</div>
+{% endif %}

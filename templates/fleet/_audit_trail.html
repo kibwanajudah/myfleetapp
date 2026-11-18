@@ -1,0 +1,35 @@
+{% if audit_logs is not None %}
+<div class="doc-section-title">Audit Trail</div>
+<table class="doc-table">
+  <thead>
+    <tr>
+      <th>Timestamp</th>
+      <th>Action</th>
+      <th>User</th>
+      <th>Details</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in audit_logs %}
+      <tr>
+        <td>{{ a.occurred_at|date:"Y-m-d H:i:s" }}</td>
+        <td><span class="tag">{{ a.action }}</span></td>
+        <td>{{ a.actor_user.username|default:"System" }}</td>
+        <td style="font-size:12.5px; color:var(--muted);">
+          {% if a.action == "STATUS_CHANGE" %}
+            {{ a.old_values.status }} → <strong>{{ a.new_values.status }}</strong>{% if a.new_values.note %} ({{ a.new_values.note }}){% endif %}
+          {% elif a.action == "CREATE" %}
+            Created record
+          {% elif a.action == "UPDATE" %}
+            Updated record fields
+          {% else %}
+            {{ a.action }}
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" style="color:var(--muted);">No audit entries recorded for this record yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}

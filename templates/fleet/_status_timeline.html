@@ -1,0 +1,19 @@
+{% load status_tags %}
+{% if status_history is not None %}
+<h3 style="margin-top:24px; border-bottom:1px solid var(--border); padding-bottom:6px;">Status Progress Timeline</h3>
+<table>
+  <thead><tr><th>Timestamp</th><th>Transition</th><th>Updated By</th><th>Note</th></tr></thead>
+  <tbody>
+    {% for h in status_history %}
+      <tr>
+        <td>{{ h.created_at|date:"Y-m-d H:i" }}</td>
+        <td><span class="tag {{ h.from_status|status_badge }}">{{ h.from_status|default:"Created" }}</span> → <span class="tag {{ h.to_status|status_badge }}">{{ h.to_status }}</span></td>
+        <td>{{ h.changed_by.username|default:"System" }}</td>
+        <td>{{ h.note|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" style="color:var(--muted);">Initial status: <strong>{{ obj.status }}</strong> (no transitions recorded yet).</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
