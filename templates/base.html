@@ -1344,7 +1344,7 @@
 <header class="topbar">
     <div class="topbar-left">
         {% if request.user.is_authenticated %}
-                        <button type="button" id="sidebarToggle" aria-label="Toggle navigation pane" title="Collapse / Expand Navigation Pane">«</button>
+                        <button type="button" id="sidebarToggle" onclick="window.afToggleNav(event)" aria-label="Toggle navigation pane" title="Collapse / Expand Navigation Pane">«</button>
 
         <div class="header-crud-actions">
             {% if not request.is_all_orgs and request.perms.can_create %}
@@ -1371,8 +1371,8 @@
             <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled title="Select a single organization to create records">+ New</button>
             {% endif %}
 
-            <button type="button" id="hdrSaveBtn" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
-            <a href="#" id="hdrDeleteBtn" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
+            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
+            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
         </div>
         {% endif %}
         </div>
@@ -1541,228 +1541,131 @@
 });</script>
 
 <script>
+window.afApplyNavState = function (collapsed) {
+    var nav = document.getElementById("nav");
+    var btn = document.getElementById("sidebarToggle");
+    if (collapsed) {
+        document.body.classList.add("sidebar-collapsed");
+        if (nav) nav.style.setProperty("display", "none", "important");
+        if (btn) btn.textContent = "»";
+    } else {
+        document.body.classList.remove("sidebar-collapsed");
+        if (nav) nav.style.setProperty("display", "flex", "important");
+        if (btn) btn.textContent = "«";
+    }
+};
+
+window.afToggleNav = function (e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    var nextCollapsed = !document.body.classList.contains("sidebar-collapsed");
+    window.afApplyNavState(nextCollapsed);
+    try {
+        localStorage.setItem("apexfleet_nav_collapsed", nextCollapsed ? "1" : "0");
+    } catch (err) {}
+    return false;
+};
+
+window.afGetActiveForm = function () {
+    var mainArea = document.querySelector("main.main-content, main") || document.body;
+    var forms = Array.prototype.slice.call(mainArea.querySelectorAll("form"));
+    for (var i = 0; i < forms.length; i++) {
+        var f = forms[i];
+        var method = (f.getAttribute("method") || "get").toLowerCase();
+        if (method !== "post") continue;
+        var action = (f.getAttribute("action") || "").toLowerCase();
+        if (action.indexOf("logout") !== -1 || action.indexOf("switch-org") !== -1 || action.indexOf("/status/") !== -1) {
+            continue;
+        }
+        if (f.querySelector("input[name='action'][value='delete_preset']")) {
+            continue;
+        }
+        return f;
+    }
+    return null;
+};
+
+window.afSaveForm = function (e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    var form = window.afGetActiveForm();
+    if (!form) return false;
+    if (typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+    } else {
+        form.submit();
+    }
+    return false;
+};
+
+window.afGetDeleteHref = function () {
+    var mainArea = document.querySelector("main.main-content, main") || document.body;
+    var delLink = mainArea.querySelector("a[href*='/delete/']");
+    if (delLink) {
+        return delLink.getAttribute("href");
+    }
+    var path = window.location.pathname;
+    var modEdit = path.match(/^(\/module\/[^\/]+\/[^\/]+)\/edit\/?$/);
+    if (modEdit) {
+        return modEdit[1] + "/delete/";
+    }
+    var modDetail = path.match(/^(\/module\/[^\/]+\/(\d+))\/?$/);
+    if (modDetail) {
+        return modDetail[1] + "/delete/";
+    }
+    return null;
+};
+
+window.afDeleteRecord = function (e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    var btn = document.getElementById("hdrDeleteBtn");
+    var href = (btn && btn.getAttribute("href")) || window.afGetDeleteHref();
+    if (href && href !== "#") {
+        window.location.href = href;
+    }
+    return false;
+};
+
 (function () {
-    function initSearchableDropdowns() {
-        // 1. Make all <select> dropdowns with 5+ options searchable in real time
-        document.querySelectorAll("main select:not([data-no-search])").forEach(function (sel) {
-            if (sel.dataset.searchableReady || sel.disabled || sel.options.length < 5) return;
-            sel.dataset.searchableReady = "1";
+    function syncButtonsOnLoad() {
+        var savedCollapsed = false;
+        try {
+            savedCollapsed = localStorage.getItem("apexfleet_nav_collapsed") === "1";
+        } catch (err) {}
+        window.afApplyNavState(savedCollapsed);
 
-            const wrap = document.createElement("div");
-            wrap.className = "af-select-wrap";
-            sel.parentNode.insertBefore(wrap, sel);
+        var saveBtn = document.getElementById("hdrSaveBtn");
+        if (saveBtn && window.afGetActiveForm()) {
+            saveBtn.disabled = false;
+            saveBtn.removeAttribute("disabled");
+            saveBtn.classList.remove("is-disabled");
+            saveBtn.classList.add("is-active");
+        }
 
-            const searchInput = document.createElement("input");
-            searchInput.type = "search";
-            searchInput.className = "af-select-search";
-            searchInput.placeholder = "Type to filter options...";
-            searchInput.setAttribute("aria-label", "Filter dropdown options");
-
-            wrap.appendChild(searchInput);
-            wrap.appendChild(sel);
-
-            const allOptions = Array.from(sel.options).map(function (opt) {
-                return {
-                    value: opt.value,
-                    text: opt.text,
-                    disabled: opt.disabled,
-                    selected: opt.selected
-                };
-            });
-
-            searchInput.addEventListener("input", function () {
-                const q = this.value.trim().toLowerCase();
-                const currentVal = sel.value;
-                sel.innerHTML = "";
-
-                allOptions.forEach(function (item) {
-                    if (!q || item.value === "" || item.value === currentVal || item.text.toLowerCase().includes(q)) {
-                        const opt = document.createElement("option");
-                        opt.value = item.value;
-                        opt.text = item.text;
-                        opt.disabled = item.disabled;
-                        if (item.value === currentVal) opt.selected = true;
-                        sel.appendChild(opt);
-                    }
-                });
-
-                // Auto-highlight first matching non-empty option when filtering
-                if (q && sel.options.length > 0) {
-                    const firstMatch = Array.from(sel.options).find((o) => o.value !== "");
-                    if (firstMatch && !sel.multiple) {
-                        sel.value = firstMatch.value;
-                    }
-                }
-            });
-        });
-
-        // 2. Make the top-right Organization Switcher dropdown searchable in real time
-        document.querySelectorAll("header.topbar .org-dropdown-menu").forEach(function (menu) {
-            if (menu.dataset.orgSearchReady) return;
-            const items = Array.from(menu.querySelectorAll(".org-dropdown-item"));
-            if (items.length < 4) return;
-            menu.dataset.orgSearchReady = "1";
-
-            const orgSearch = document.createElement("input");
-            orgSearch.type = "search";
-            orgSearch.className = "af-org-search";
-            orgSearch.placeholder = "Search organizations...";
-            orgSearch.addEventListener("click", function (e) { e.stopPropagation(); });
-            orgSearch.addEventListener("input", function () {
-                const q = this.value.trim().toLowerCase();
-                items.forEach(function (btn) {
-                    const match = !q || btn.textContent.toLowerCase().includes(q);
-                    btn.style.display = match ? "flex" : "none";
-                });
-            });
-
-            menu.insertBefore(orgSearch, menu.firstChild);
-        });
+        var delBtn = document.getElementById("hdrDeleteBtn");
+        var delHref = window.afGetDeleteHref();
+        if (delBtn && delHref) {
+            delBtn.setAttribute("href", delHref);
+            delBtn.classList.remove("is-disabled");
+            delBtn.classList.add("is-active");
+            delBtn.removeAttribute("aria-disabled");
+        }
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initSearchableDropdowns);
+        document.addEventListener("DOMContentLoaded", syncButtonsOnLoad);
     } else {
-        initSearchableDropdowns();
+        syncButtonsOnLoad();
     }
 })();
 </script>
 
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const toggleBtn = document.getElementById("sidebarToggle");
-    if (toggleBtn && !toggleBtn.dataset.bound) {
-        toggleBtn.dataset.bound = "1";
-        toggleBtn.addEventListener("click", function () {
-            document.body.classList.toggle("sidebar-collapsed");
-            toggleBtn.textContent = document.body.classList.contains("sidebar-collapsed") ? "»" : "«";
-        });
-    }
-});
-</script>
-<script>
-(function () {
-    function applySidebarState(collapsed) {
-        const nav = document.getElementById("nav");
-        const btn = document.getElementById("sidebarToggle");
-        if (collapsed) {
-            document.body.classList.add("sidebar-collapsed");
-            if (nav) nav.style.setProperty("display", "none", "important");
-            if (btn) btn.textContent = "»";
-        } else {
-            document.body.classList.remove("sidebar-collapsed");
-            if (nav) nav.style.setProperty("display", "flex", "important");
-            if (btn) btn.textContent = "«";
-        }
-    }
-
-    function findActiveDataForm() {
-        const mainArea = document.querySelector("main.main-content, main") || document.body;
-        const forms = Array.from(mainArea.querySelectorAll("form"));
-        return forms.find(function (f) {
-            const method = (f.getAttribute("method") || "get").toLowerCase();
-            if (method !== "post") return false;
-            const action = (f.getAttribute("action") || "").toLowerCase();
-            if (action.includes("logout") || action.includes("switch-org") || action.includes("/status/")) {
-                return false;
-            }
-            if (f.querySelector("input[name='action'][value='delete_preset']")) {
-                return false;
-            }
-            return true;
-        }) || null;
-    }
-
-    function findDeleteHref() {
-        const mainArea = document.querySelector("main.main-content, main") || document.body;
-        const delLink = mainArea.querySelector("a[href*='/delete/']");
-        if (delLink) {
-            return delLink.getAttribute("href");
-        }
-        const path = window.location.pathname;
-        // Support /module/<kind>/<pk>/edit/ -> /module/<kind>/<pk>/delete/
-        const modEdit = path.match(/^(\/module\/[^\/]+\/[^\/]+)\/edit\/?$/);
-        if (modEdit) {
-            return modEdit[1] + "/delete/";
-        }
-        // Support /module/<kind>/<pk>/ -> /module/<kind>/<pk>/delete/ when on a detail view
-        const modDetail = path.match(/^(\/module\/[^\/]+\/(\d+))\/?$/);
-        if (modDetail) {
-            return modDetail[1] + "/delete/";
-        }
-        return null;
-    }
-
-    function initApexFleetHeaderControls() {
-        const savedCollapsed = localStorage.getItem("apexfleet_nav_collapsed") === "1";
-        applySidebarState(savedCollapsed);
-
-        const hdrSaveBtn = document.getElementById("hdrSaveBtn");
-        const hdrDeleteBtn = document.getElementById("hdrDeleteBtn");
-
-        const activeForm = findActiveDataForm();
-        if (hdrSaveBtn && activeForm) {
-            hdrSaveBtn.disabled = false;
-            hdrSaveBtn.removeAttribute("disabled");
-            hdrSaveBtn.classList.remove("is-disabled");
-            hdrSaveBtn.classList.add("is-active");
-        }
-
-        const deleteHref = findDeleteHref();
-        if (hdrDeleteBtn && deleteHref) {
-            hdrDeleteBtn.setAttribute("href", deleteHref);
-            hdrDeleteBtn.classList.remove("is-disabled");
-            hdrDeleteBtn.classList.add("is-active");
-            hdrDeleteBtn.removeAttribute("aria-disabled");
-        }
-    }
-
-    document.addEventListener("click", function (e) {
-        const toggleBtn = e.target.closest("#sidebarToggle");
-        if (toggleBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const nextCollapsed = !document.body.classList.contains("sidebar-collapsed");
-            applySidebarState(nextCollapsed);
-            try {
-                localStorage.setItem("apexfleet_nav_collapsed", nextCollapsed ? "1" : "0");
-            } catch (err) {}
-            return;
-        }
-
-        const saveBtn = e.target.closest("#hdrSaveBtn");
-        if (saveBtn && !saveBtn.disabled && saveBtn.classList.contains("is-active")) {
-            e.preventDefault();
-            e.stopPropagation();
-            const activeForm = findActiveDataForm();
-            if (activeForm) {
-                if (typeof activeForm.requestSubmit === "function") {
-                    activeForm.requestSubmit();
-                } else {
-                    activeForm.submit();
-                }
-            }
-            return;
-        }
-
-        const delBtn = e.target.closest("#hdrDeleteBtn");
-        if (delBtn && delBtn.classList.contains("is-active")) {
-            const href = delBtn.getAttribute("href");
-            if (href && href !== "#") {
-                e.preventDefault();
-                e.stopPropagation();
-                window.location.href = href;
-            }
-        }
-    }, true);
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initApexFleetHeaderControls);
-    } else {
-        initApexFleetHeaderControls();
-    }
-})();
-</script>
 </body>
 </html>
