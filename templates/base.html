@@ -1285,9 +1285,7 @@
             <a href="#" id="hdrDeleteBtn" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
         </div>
         {% endif %}
-        <button type="button" id="navPaneToggle" aria-label="Minimize navigation" aria-expanded="true">«</button>
-        
-    </div>
+        </div>
 
     <div class="topbar-title">
         {% block header_title %}{{ title|default:"ApexFleet" }}{% endblock %}
@@ -1632,61 +1630,42 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 <script>
 (function () {
-    function bindSidebarToggle() {
+    function initSingleSidebarToggle() {
         const btn = document.getElementById("sidebarToggle");
-        if (!btn || btn.dataset.toggleBound) return;
-        btn.dataset.toggleBound = "1";
+        const nav = document.getElementById("nav");
+        if (!btn || !nav || btn.dataset.ready === "1") return;
+        btn.dataset.ready = "1";
 
-        if (localStorage.getItem("apexfleet_nav_collapsed") === "1") {
-            document.body.classList.add("sidebar-collapsed");
-            btn.textContent = "»";
+        function applyState(collapsed) {
+            if (collapsed) {
+                document.body.classList.add("sidebar-collapsed");
+                nav.style.setProperty("display", "none", "important");
+                btn.textContent = "»";
+            } else {
+                document.body.classList.remove("sidebar-collapsed");
+                nav.style.setProperty("display", "flex", "important");
+                btn.textContent = "«";
+            }
         }
+
+        const saved = localStorage.getItem("apexfleet_nav_collapsed") === "1";
+        applyState(saved);
 
         btn.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
-            const collapsed = document.body.classList.toggle("sidebar-collapsed");
-            btn.textContent = collapsed ? "»" : "«";
+            const nextCollapsed = !document.body.classList.contains("sidebar-collapsed");
+            applyState(nextCollapsed);
             try {
-                localStorage.setItem("apexfleet_nav_collapsed", collapsed ? "1" : "0");
+                localStorage.setItem("apexfleet_nav_collapsed", nextCollapsed ? "1" : "0");
             } catch (err) {}
-        });
+        }, true);
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bindSidebarToggle);
+        document.addEventListener("DOMContentLoaded", initSingleSidebarToggle);
     } else {
-        bindSidebarToggle();
-    }
-})();
-</script>
-<script>
-(function () {
-    function setupNavToggle() {
-        const btn = document.getElementById("sidebarToggle");
-        if (!btn || btn.dataset.navToggleBound) return;
-        btn.dataset.navToggleBound = "1";
-
-        if (localStorage.getItem("apexfleet_nav_collapsed") === "1") {
-            document.body.classList.add("sidebar-collapsed");
-            btn.textContent = "»";
-        }
-
-        btn.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const isCollapsed = document.body.classList.toggle("sidebar-collapsed");
-            btn.textContent = isCollapsed ? "»" : "«";
-            try {
-                localStorage.setItem("apexfleet_nav_collapsed", isCollapsed ? "1" : "0");
-            } catch (err) {}
-        });
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", setupNavToggle);
-    } else {
-        setupNavToggle();
+        initSingleSidebarToggle();
     }
 })();
 </script>
