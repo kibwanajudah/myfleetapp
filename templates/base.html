@@ -1097,12 +1097,7 @@
         {% if request.user.is_authenticated %}
                 <button type="button" id="sidebarToggle" aria-label="Toggle navigation pane" title="Collapse / Expand Navigation Pane">«</button>
 
-                <a href="{% url 'dashboard' %}" class="brand" style="display:inline-flex;align-items:center;gap:8px;color:#ffffff;text-decoration:none;font-size:18px;font-weight:700;padding:4px 6px;margin-right:4px;">
-            <img src="{% static 'img/apexfleet-icon.svg' %}" alt="" style="width:24px;height:24px;display:block;">
-            <span>ApexFleet</span>
-        </a>
-
-        <div class="header-crud-actions">
+                <div class="header-crud-actions">
             {% if not request.is_all_orgs and request.perms.can_create %}
             <details class="hdr-new-dropdown">
                 <summary class="hdr-btn hdr-btn-new" title="Create New Record">+ New ▾</summary>
