@@ -1107,3 +1107,41 @@ td .button,td a.button,td button,.tag button {
 .pro-dash-cols table th:nth-child(2),.pro-dash-cols table td:nth-child(2){width:auto!important}
 .pro-dash-cols .card>div:first-child{gap:12px!important;flex-wrap:wrap!important}
 @media(max-width:760px){.dashboard-action-column,.dashboard-action-cell{width:102px!important;min-width:102px!important}.dashboard-issue-wo{min-width:88px!important;padding:0 9px!important}}
+
+
+/* ApexFleet professional A4 print report v1 */
+@page { size: A4 portrait; margin: 12mm 14mm 14mm; }
+@media print {
+  html,body{background:#fff!important;color:#172033!important;font-family:Arial,"Segoe UI",sans-serif!important;font-size:9.5pt!important;line-height:1.35!important}
+  body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;margin:0!important;padding:0!important}
+  /* Remove application chrome and browser-oriented controls from formal reports. */
+  header,.topbar,.app-header,#nav,.sidebar,.nav-rail,.org-switcher,.user-menu,.heading-actions,.no-print,button,.button,[data-action="print"]{display:none!important}
+  .app-shell,.workspace,.content,main,.main-content,.page-content{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;box-shadow:none!important;border:0!important}
+  .print-report{display:block!important;width:100%!important;max-width:182mm!important;margin:0 auto!important;padding:0!important;background:#fff!important;color:#172033!important}
+  .print-report .card,.print-report .panel,.print-report .detail-card{border:0!important;box-shadow:none!important;border-radius:0!important;background:#fff!important;padding:0!important;margin:0!important}
+  /* Compact, professional report header. */
+  .print-report h1{font-size:20pt!important;line-height:1.05!important;color:#123b63!important;margin:0 0 2mm!important;letter-spacing:-.02em!important}
+  .print-report h2,.print-report h3,.print-section-title{font-size:10pt!important;line-height:1.2!important;text-transform:uppercase!important;letter-spacing:.07em!important;color:#123b63!important;margin:5mm 0 2mm!important;padding:2.5mm 3mm!important;background:#eef4fa!important;border-left:2.5mm solid #1976d2!important;break-after:avoid-page!important}
+  .print-report .subtitle,.print-report .muted{color:#5f6f82!important;font-size:8.5pt!important}
+  /* Two-column record summary, with no oversized blank areas. */
+  .print-report .detail-grid,.print-report .record-grid,.print-report dl{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 5mm!important;margin:0!important}
+  .print-report .detail-item,.print-report .field-row,.print-report dl>div{min-height:13mm!important;padding:2.2mm 0!important;border-bottom:.2mm solid #dbe3ec!important;break-inside:avoid!important}
+  .print-report dt,.print-report .field-label,.print-report .label{display:block!important;margin:0 0 1mm!important;color:#68778a!important;font-size:7.5pt!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important}
+  .print-report dd,.print-report .field-value,.print-report .value{display:block!important;margin:0!important;color:#172033!important;font-size:9.5pt!important;font-weight:600!important;overflow-wrap:anywhere!important}
+  /* Tables must remain compact and repeat their headers. */
+  .print-report table{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;margin:2mm 0 0!important;font-size:8.3pt!important;break-inside:auto!important}
+  .print-report thead{display:table-header-group!important}
+  .print-report tr{break-inside:avoid!important;break-after:auto!important}
+  .print-report th{padding:2.2mm!important;background:#123b63!important;color:#fff!important;border:.2mm solid #123b63!important;font-size:7.5pt!important;text-transform:uppercase!important;letter-spacing:.04em!important;text-align:left!important}
+  .print-report td{padding:2.2mm!important;border:.2mm solid #dbe3ec!important;vertical-align:top!important;overflow-wrap:anywhere!important}
+  .print-report tbody tr:nth-child(even) td{background:#f7f9fc!important}
+  /* Keep the approval section together and avoid a nearly empty second page. */
+  .print-signatures,.signature-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:5mm!important;margin-top:7mm!important;padding-top:4mm!important;border-top:.5mm solid #123b63!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  .print-signatures>*,.signature-grid>*{min-height:24mm!important;padding:2mm 0!important;border-top:.4mm solid #172033!important;background:#fff!important}
+  .print-signatures strong,.signature-grid strong{font-size:8.5pt!important;color:#172033!important}
+  /* Prevent stale site footer/URL blocks from consuming another sheet. */
+  footer,.site-footer,.app-footer{display:none!important}
+  a{color:#172033!important;text-decoration:none!important}
+  a[href]::after{content:none!important}
+  .print-report *{max-width:100%!important}
+}
