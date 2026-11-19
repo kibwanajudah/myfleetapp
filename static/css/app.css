@@ -1145,3 +1145,297 @@ td .button,td a.button,td button,.tag button {
   a[href]::after{content:none!important}
   .print-report *{max-width:100%!important}
 }
+
+
+/* ApexFleet Compact Enterprise Suite UI v2 */
+:root {
+  --af-navy: #123254;
+  --af-navy-border: #0b223b;
+  --af-blue: #1976d2;
+  --af-blue-hover: #125ea9;
+  --af-line: #d4dce6;
+  --af-soft: #f4f6f9;
+  --af-text: #1e293b;
+  --af-muted: #64748b;
+}
+
+html, body {
+  background: #ffffff !important;
+  color: var(--af-text) !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+}
+
+/* --- 42px Unified Deep-Navy Topbar --- */
+header.topbar {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 10px !important;
+  background: var(--af-navy) !important;
+  border-bottom: 1px solid var(--af-navy-border) !important;
+  box-shadow: none !important;
+}
+header.topbar .topbar-left,
+header.topbar .topbar-right {
+  gap: 8px !important;
+}
+header.topbar .brand {
+  font-size: 16px !important;
+  padding: 2px 4px !important;
+  gap: 7px !important;
+}
+header.topbar .brand img {
+  width: 20px !important;
+  height: 20px !important;
+}
+header.topbar .topbar-title {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+}
+header.topbar .org-dropdown > summary {
+  padding: 3px 9px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+  min-height: 28px !important;
+}
+header.topbar .user-summary {
+  padding: 1px 6px !important;
+  gap: 6px !important;
+}
+header.topbar .user-avatar {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 11px !important;
+}
+
+/* --- 215px Compact Inline Accordion Sidebar --- */
+.app-layout {
+  min-height: calc(100vh - 42px) !important;
+}
+aside#nav {
+  width: 215px !important;
+  min-width: 215px !important;
+  max-width: 215px !important;
+  min-height: calc(100vh - 42px) !important;
+  padding: 6px 0 !important;
+  background: #ffffff !important;
+  border-right: 3px solid #dbe2ea !important;
+  gap: 0 !important;
+}
+aside#nav .nav-search-wrap {
+  padding: 0 6px 6px !important;
+  margin-bottom: 2px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+aside#nav #moduleNavSearch {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 3px 24px 3px 8px !important;
+  border-radius: 3px !important;
+  font-size: 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+aside#nav #navSearchClear {
+  right: 8px !important;
+  top: 3px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+}
+aside#nav > a.nav-link,
+aside#nav details.nav-group > summary {
+  min-height: 29px !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid #eef2f6 !important;
+  font-size: 12.5px !important;
+  gap: 7px !important;
+}
+aside#nav > a.nav-link.nav-selected,
+aside#nav > a.nav-link.active,
+aside#nav details.nav-group.has-active > summary {
+  background: #e6f0fa !important;
+  color: #0f3b66 !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 var(--af-blue) !important;
+}
+aside#nav details.nav-group[open] > .flyout,
+aside#nav details.nav-group:hover > .flyout {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #f8fafc !important;
+}
+aside#nav details.nav-group:not([open]) > .flyout {
+  display: none !important;
+}
+aside#nav .flyout a {
+  min-height: 27px !important;
+  padding: 4px 10px 4px 28px !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid #edf2f7 !important;
+  font-size: 12px !important;
+}
+aside#nav .flyout a.active {
+  background: #dbeafe !important;
+  color: #0f3b66 !important;
+  font-weight: 600 !important;
+}
+
+body.nav-pane-collapsed aside#nav,
+body.sidebar-collapsed aside#nav {
+  display: none !important;
+}
+
+/* --- High-Density Main Content & 3-Column Forms --- */
+main.main-content {
+  padding: 10px 14px 24px !important;
+  background: #ffffff !important;
+}
+.heading {
+  margin-bottom: 8px !important;
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid var(--af-line) !important;
+}
+.heading h1, h1 {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #0f3b66 !important;
+  margin: 0 !important;
+}
+.card, .form-card, .tablewrap, .pro-kpi-card {
+  border: 1px solid var(--af-line) !important;
+  border-radius: 4px !important;
+  padding: 10px 12px !important;
+  box-shadow: none !important;
+  margin-bottom: 10px !important;
+}
+.pro-kpi-grid {
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+.pro-kpi-num {
+  font-size: 24px !important;
+  margin: 3px 0 4px !important;
+}
+.pro-dash-cols {
+  gap: 10px !important;
+}
+
+.form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px 12px !important;
+}
+.form-group label {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  margin-bottom: 2px !important;
+  color: #334155 !important;
+}
+input, select, textarea, .form-control {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 3px 8px !important;
+  font-size: 12.5px !important;
+  border-radius: 3px !important;
+  border: 1px solid #cbd5e1 !important;
+}
+textarea {
+  height: auto !important;
+  min-height: 58px !important;
+}
+.form-actions {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+  gap: 6px !important;
+}
+
+thead th {
+  padding: 6px 8px !important;
+  font-size: 11px !important;
+  background: #f1f5f9 !important;
+}
+tbody td {
+  height: 32px !important;
+  padding: 4px 8px !important;
+  font-size: 12.5px !important;
+}
+.button, a.button, button[type="submit"], button[type="button"] {
+  min-height: 30px !important;
+  height: 30px !important;
+  min-width: 74px !important;
+  padding: 0 11px !important;
+  font-size: 11.5px !important;
+  border-radius: 3px !important;
+}
+td .button, td a.button, td button {
+  min-height: 24px !important;
+  height: 24px !important;
+  min-width: 56px !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+}
+#navPaneToggle {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+}
+
+/* --- Login Screen Polish --- */
+.suite-login-card {
+  width: min(430px, calc(100vw - 24px)) !important;
+  padding: 24px 36px 20px !important;
+  border-radius: 10px !important;
+}
+.suite-login-brand {
+  font-size: 30px !important;
+  margin-bottom: 6px !important;
+}
+.suite-login-mark {
+  width: 40px !important;
+  height: 40px !important;
+  font-size: 22px !important;
+}
+.suite-login-card h1 {
+  font-size: 20px !important;
+  margin-bottom: 16px !important;
+}
+.suite-login-form {
+  gap: 10px !important;
+}
+.suite-login-form input,
+.suite-login-form select {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 5px 10px !important;
+  line-height: 1.4 !important;
+  font-size: 13px !important;
+}
+.suite-login-button {
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 4px auto 12px !important;
+}
+
+@media (max-width: 1024px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 680px) {
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

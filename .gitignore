@@ -7,3 +7,5 @@ logs/
 staticfiles/
 *.bak_*
 patch_*.py
+.lesshst
+apexfleet_*_patch*.py
