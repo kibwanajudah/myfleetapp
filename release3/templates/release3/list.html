@@ -2,10 +2,7 @@
 {% block title %}{{ title }} | ApexFleet{% endblock %}
 {% block content %}
 <div class="heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-  <div>
-    <h1 style="margin:0;">{{ title }}</h1>
-    <small id="relLiveCount" style="color:#64748b;">Procurement & Tyres</small>
-  </div>
+  
   {% if not request.is_all_orgs %}
     <a class="button" href="{% url 'release3_new' kind %}">Add Record</a>
   {% endif %}

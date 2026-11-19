@@ -3,10 +3,7 @@
 {% block content %}
 <div class="print-report">
 <div class="heading no-print">
-  <div>
-    <h1>{{ title }}</h1>
-    <small style="color: var(--muted);">{{ request.org.name|default:"ApexFleet" }} &bull; Official Record Sheet</small>
-  </div>
+  
   <div class="action-group">
     {% if kind == 'vehicle' %}
       <a class="button secondary" href="{% url 'vehicle_certificates' obj.pk %}">Certificates</a>
@@ -189,8 +186,7 @@
         {{ request.user.get_full_name|default:request.user.username }}
       </div>
       <strong>Prepared / Submitted By</strong>
-      <small>{{ request.user.get_full_name|default:request.user.username }} &bull; {% now "d M Y" %}</small>
-    </div>
+</div>
     <div class="sig-box">
       <div class="sig-line"></div>
       <strong>Verified By (Supervisor / Dispatcher)</strong>

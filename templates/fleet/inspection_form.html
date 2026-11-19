@@ -1,10 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="heading">
-  <div>
-    <h1>{{ title }}</h1>
-    <small style="color: var(--muted);">Select inspection type to load its checklist or add custom check fields below</small>
-  </div>
+  
   <div class="heading-actions" style="display:flex;gap:8px;align-items:center;">
     <button type="submit" form="apexfleet-inspection-form" class="button js-save-button">Save Inspection</button>
     <a class="button secondary " href="{% url 'module_list' 'inspection' %}" aria-label="Back">BACK</a>

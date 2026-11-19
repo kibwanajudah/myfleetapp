@@ -2,13 +2,6 @@
 {% load status_tags %}
 {% block header_title %}Dashboard{% endblock %}
 {% block content %}
-<div class="heading">
-  <div>
-    <h1>Fleet Dashboard</h1>
-    <small style="color: var(--muted);">Live fleet readiness, preventive maintenance queue, and operational spend</small>
-  </div>
-</div>
-
 <!-- Top-Accented Split KPI Summary Cards -->
 <div class="pro-kpi-grid">
   <a href="{% url 'module_list' 'maintenance' %}" class="pro-kpi-card accent-navy">

@@ -2,10 +2,7 @@
 {% load status_tags %}
 {% block content %}
 <div class="heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-  <div>
-    <h1 style="margin:0;">{{ title }}</h1>
-    <small id="liveRowCount" style="color:#64748b;">{{ total_count }} record(s) found</small>
-  </div>
+  
   <div class="action-group" style="display:flex;gap:8px;align-items:center;">
     {% if not request.is_all_orgs and request.perms.can_import_export and kind in 'vehicle,driver,fuel,item,inspection' %}
       <a class="button secondary " href="{% url 'batch_upload' kind %}" aria-label="Upload Csv">UPLOAD CSV</a>

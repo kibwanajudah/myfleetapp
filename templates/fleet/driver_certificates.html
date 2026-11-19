@@ -1,12 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="heading">
-  <div>
-    <h1>Driver Compliance &amp; Certificates</h1>
-    <small style="color: var(--muted);">
-      <strong>{{ driver.full_name }}</strong> ({{ driver.employee_no }}) &bull; Primary Permit: {{ driver.licence_no }} ({{ driver.licence_classes|default:"Standard" }})
-    </small>
-  </div>
+  
   <div class="action-group">
     <a class="button secondary " href="{% url 'module_detail' 'driver' driver.pk %}" aria-label="View Driver">VIEW DRIVER</a>
     <a class="button" href="{% url 'module_list' 'driver' %}">Done &amp; Finish</a>

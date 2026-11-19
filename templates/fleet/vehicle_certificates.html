@@ -1,12 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="heading">
-  <div>
-    <h1>Vehicle Compliance &amp; Certificates</h1>
-    <small style="color: var(--muted);">
-      <strong>{{ vehicle.registration_no }}</strong> &bull; {{ vehicle.make }} {{ vehicle.model }} ({{ vehicle.location }})
-    </small>
-  </div>
+  
   <div class="action-group">
     <a class="button secondary " href="{% url 'module_detail' 'vehicle' vehicle.pk %}" aria-label="View Vehicle">VIEW VEHICLE</a>
     <a class="button" href="{% url 'module_list' 'vehicle' %}">Done &amp; Finish</a>

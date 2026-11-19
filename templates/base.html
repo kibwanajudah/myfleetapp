@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}ApexFleet{% endblock %}</title>
     <link rel="icon" href="{% static 'img/apexfleet-icon.svg' %}">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261119.print1">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261119_202135">
 
     <style>
         * { box-sizing: border-box; }
@@ -505,7 +505,7 @@
             min-width: 0 !important;
             width: auto !important;
             margin: 0 !important;
-            padding: 22px 26px !important;
+            padding: 12px 20px !important;
             background: #f1f5f9 !important;
         }
 
@@ -545,7 +545,7 @@
             <img src="{% static 'img/apexfleet-icon.svg' %}" alt="">
             ApexFleet
         </a>
-        <button type="button" id="sidebarToggle" aria-label="Toggle sidebar" id="navPaneToggle" type="button" aria-label="Minimize navigation" aria-expanded="true">«</button>
+        <button type="button" id="navPaneToggle" aria-label="Minimize navigation" aria-expanded="true">«</button>
         
     </div>
 
@@ -633,7 +633,7 @@
         </a>
 
         {% for grp in request.nav_groups %}
-        <details class="nav-group" data-group-key="{{ grp.key }}">
+        <details class="nav-group {% if grp.has_active %}has-active{% endif %}" data-group-key="{{ grp.key }}" {% if grp.has_active %}open{% endif %}>
             <summary>
                 <span class="nav-mod-icon">
                     {% if grp.key == "assets" %}◈{% elif grp.key == "safety" %}✓{% elif grp.key == "operations" %}⇄{% else %}▦{% endif %}

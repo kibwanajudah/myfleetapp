@@ -1,10 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="heading">
-  <div>
-    <h1>{{ title }}</h1>
-    <small style="color: var(--muted);">Complete trip routing and the mandatory 8-point pre-departure road safety questionnaire</small>
-  </div>
+  
   <div class="heading-actions" style="display:flex;gap:8px;align-items:center;">
     <button type="submit" form="apexfleet-journey-form" class="button js-save-button">Save Journey Plan</button>
     <a class="button secondary " href="{% url 'module_list' 'journey' %}" aria-label="Back">BACK</a>
