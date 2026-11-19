@@ -93,8 +93,8 @@ class TenantLoginView(LoginView):
 def switch_organization(request):
     if request.method != "POST":
         return redirect("dashboard")
-    if not is_admin_user(request.user):
-        raise PermissionDenied("Only administrator accounts can switch organizations.")
+    if not request.user.is_superuser:
+        raise PermissionDenied("Only superusers can switch organizations.")
 
     raw_val = (request.POST.get("organization_id") or request.POST.get("org_id") or "").strip()
     if not raw_val:

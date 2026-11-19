@@ -333,3 +333,28 @@ document.addEventListener('DOMContentLoaded', () => {
     el.classList.add('text-action-control');
   });
 });
+
+
+/* ApexFleet reliable organization switching v1 */
+document.addEventListener('submit',(event)=>{
+  const form=event.target;
+  if(!(form instanceof HTMLFormElement))return;
+  const submitter=event.submitter;
+  if(submitter && submitter.name && submitter.value){
+    let preserved=form.querySelector('input[data-preserved-submitter="true"]');
+    if(!preserved){
+      preserved=document.createElement('input');
+      preserved.type='hidden';
+      preserved.dataset.preservedSubmitter='true';
+      form.appendChild(preserved);
+    }
+    preserved.name=submitter.name;
+    preserved.value=submitter.value;
+  }
+  if(form.matches('[data-no-submit-lock="true"]')){
+    form.querySelectorAll('button[type="submit"]').forEach((button)=>{
+      button.disabled=false;
+      button.removeAttribute('aria-disabled');
+    });
+  }
+},true);

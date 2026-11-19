@@ -570,7 +570,7 @@
                     {% endif %}
                     ▾
                 </summary>
-                <form method="post" action="{% url 'switch_organization' %}" class="org-dropdown-menu">
+                <form method="post" action="{% url 'switch_organization' %}" class="org-dropdown-menu" data-no-submit-lock="true">
                     {% csrf_token %}
                     {% if request.user.is_superuser %}
                     <button type="submit" name="organization_id" value="all" class="org-dropdown-item {% if request.is_all_orgs %}active{% endif %}">
@@ -669,7 +669,7 @@
         {% block content %}{% endblock %}
     </main>
 </div>
-<script src="{% static 'js/app.js' %}?v=20261119.4" defer></script>
+<script src="{% static 'js/app.js' %}?v=20261119.orgswitch1" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
