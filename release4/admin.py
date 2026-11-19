@@ -9,3 +9,9 @@ class BayBookingAdmin(admin.ModelAdmin):list_display=("bay","work_order","techni
 @admin.register(SupplierInvoice)
 class SupplierInvoiceAdmin(admin.ModelAdmin):list_display=("invoice_no","vendor","purchase_order","invoice_date","due_date","total","status");list_filter=("organization","status")
 for m in [TechnicianProfile,CostCentre,FleetBudget]:admin.site.register(m)
+
+@admin.register(WorkOrderTechnicianAssignment)
+class WorkOrderTechnicianAssignmentAdmin(admin.ModelAdmin):
+    list_display=("work_order","technician","lead_mechanic","active","assigned_by","created_at")
+    list_filter=("active","lead_mechanic","technician__organization")
+    search_fields=("work_order__work_order_no","technician__employee_no","technician__user__username")

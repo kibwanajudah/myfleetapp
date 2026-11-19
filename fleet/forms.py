@@ -208,3 +208,24 @@ def _no_draft_rollback_init(self, *args, **kwargs):
             ]
 
 _f.ModelForm.__init__ = _no_draft_rollback_init
+
+class TenantMechanicWorkOrderForm(WorkOrderForm):
+    assigned_mechanics=forms.ModelMultipleChoiceField(
+        queryset=None, required=False, label="Assigned Mechanic(s)",
+        help_text="Select one or more active technicians registered for the selected organization.",
+        widget=forms.SelectMultiple(attrs={"size":"6"}),
+    )
+    class Meta(WorkOrderForm.Meta):
+        labels={**getattr(WorkOrderForm.Meta,"labels",{}),"assigned_user":"Legacy assigned user"}
+    def __init__(self,*args,organization=None,**kwargs):
+        super().__init__(*args,**kwargs)
+        from release4.models import TechnicianProfile,WorkOrderTechnicianAssignment
+        org=organization or getattr(self.instance,"organization",None)
+        qs=TechnicianProfile.objects.filter(active=True,user__is_active=True).select_related("user")
+        self.fields["assigned_mechanics"].queryset=qs.filter(organization=org) if org else qs.none()
+        if self.instance and self.instance.pk:
+            self.fields["assigned_mechanics"].initial=WorkOrderTechnicianAssignment.objects.filter(work_order=self.instance,active=True).values_list("technician_id",flat=True)
+        self.fields.pop("assigned_user",None)
+
+# Replace the CONFIG-imported symbol without changing other forms.
+WorkOrderForm=TenantMechanicWorkOrderForm

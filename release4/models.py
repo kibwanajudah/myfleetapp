@@ -109,3 +109,19 @@ class SupplierInvoice(TimeStamped):
         if self.goods_receipt_id and self.goods_receipt.purchase_order_id != self.purchase_order_id: raise ValidationError("Goods receipt must belong to the selected purchase order.")
         if self.approved_by_id and self.status not in {"Approved","Paid"}: raise ValidationError("Approver is only allowed for approved or paid invoices.")
     def __str__(self): return f"{self.invoice_no} - {self.vendor}"
+
+class WorkOrderTechnicianAssignment(TimeStamped):
+    """Tenant-safe many-to-many assignment of registered technicians to work orders."""
+    work_order=models.ForeignKey(WorkOrder,on_delete=models.CASCADE,related_name="technician_assignments")
+    technician=models.ForeignKey(TechnicianProfile,on_delete=models.PROTECT,related_name="work_order_assignments")
+    assigned_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="mechanic_assignments_made",null=True,blank=True)
+    lead_mechanic=models.BooleanField(default=False)
+    active=models.BooleanField(default=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["work_order","technician"],name="r4_uq_workorder_technician")]
+        ordering=["-lead_mechanic","technician__employee_no"]
+    def clean(self):
+        if self.work_order.organization_id != self.technician.organization_id:
+            raise ValidationError("Work order and technician must belong to the same organization.")
+    def __str__(self):
+        return f"{self.work_order} - {self.technician}"

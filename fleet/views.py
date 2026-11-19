@@ -311,7 +311,7 @@ def edit(request, kind, pk=None):
     if kind == "workorder":
         form = form_cls(request.POST or None, request.FILES or None, instance=obj, organization=org)
     else:
-        form = form_cls(request.POST or None, request.FILES or None, instance=obj)
+        form = form_cls(request.POST or None, request.FILES or None, instance=obj, organization=org) if kind == "workorder" else form_cls(request.POST or None, request.FILES or None, instance=obj)
 
     # Hide organization field from user — system assigns request.org automatically
     if "organization" in form.fields:
@@ -338,6 +338,21 @@ def edit(request, kind, pk=None):
         try:
             row.full_clean()
             row.save()
+            if isinstance(row, WorkOrder):
+                from release4.models import WorkOrderTechnicianAssignment
+                selected = list(form.cleaned_data.get("assigned_mechanics") or [])
+                selected_ids = {t.pk for t in selected}
+                WorkOrderTechnicianAssignment.objects.filter(work_order=row).exclude(technician_id__in=selected_ids).update(active=False)
+                for index, technician in enumerate(selected):
+                    assignment, _ = WorkOrderTechnicianAssignment.objects.get_or_create(
+                        work_order=row, technician=technician,
+                        defaults={"assigned_by": request.user, "lead_mechanic": index == 0, "active": True},
+                    )
+                    assignment.assigned_by = request.user
+                    assignment.lead_mechanic = index == 0
+                    assignment.active = True
+                    assignment.full_clean()
+                    assignment.save()
         except (ValidationError, ValueError) as exc:
             form.add_error(None, exc)
         else:
