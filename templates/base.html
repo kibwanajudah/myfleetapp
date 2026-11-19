@@ -769,6 +769,34 @@
             }
         }
 
+    
+        /* --- Explicit Active State Overrides for Header Save & Delete --- */
+        header.topbar .hdr-btn.is-active {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+        header.topbar .hdr-btn-save.is-active {
+            background: #16a34a !important;
+            background-image: none !important;
+            border-color: #22c55e !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35) !important;
+        }
+        header.topbar .hdr-btn-save.is-active:hover {
+            background: #15803d !important;
+        }
+        header.topbar .hdr-btn-delete.is-active {
+            background: #dc2626 !important;
+            background-image: none !important;
+            border-color: #ef4444 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35) !important;
+        }
+        header.topbar .hdr-btn-delete.is-active:hover {
+            background: #b91c1c !important;
+        }
+
     </style>
 
     {% block extra_head %}{% endblock %}
@@ -979,47 +1007,55 @@
 
 <script>
 (function () {
-    function syncHeaderCrudButtons() {
+    function activateHeaderCrud() {
         const hdrSaveBtn = document.getElementById("hdrSaveBtn");
         const hdrDeleteBtn = document.getElementById("hdrDeleteBtn");
-        const mainArea = document.querySelector("main.main-content, main");
+        const mainArea = document.querySelector("main.main-content, main") || document.body;
         const path = window.location.pathname;
+        const isAllOrgs = document.body.dataset.allOrgs === "true";
 
-        // 1. Activate Header Save on any page with a data-entry POST form
-        if (hdrSaveBtn && mainArea) {
-            const candidateForms = Array.from(mainArea.querySelectorAll("form")).filter((f) => {
+        // Activate Save button on any data-entry POST form across the system
+        if (hdrSaveBtn) {
+            const candidateForms = Array.from(mainArea.querySelectorAll("form")).filter(function (f) {
                 const method = (f.getAttribute("method") || "get").toLowerCase();
                 if (method !== "post") return false;
                 const action = f.getAttribute("action") || "";
-                if (action.includes("/status/") || f.querySelector("input[name='action'][value='delete_preset']")) {
+                if (action.includes("/logout") || action.includes("/switch-org") || action.includes("/status/")) {
+                    return false;
+                }
+                if (f.querySelector("input[name='action'][value='delete_preset']")) {
                     return false;
                 }
                 return true;
             });
 
-            const activeForm = candidateForms[0];
-            if (activeForm && !hdrSaveBtn.dataset.bound) {
+            const activeForm = candidateForms[0] || null;
+            if (activeForm) {
                 hdrSaveBtn.disabled = false;
+                hdrSaveBtn.removeAttribute("disabled");
                 hdrSaveBtn.classList.remove("is-disabled");
-                hdrSaveBtn.dataset.bound = "1";
-                hdrSaveBtn.addEventListener("click", function () {
-                    if (typeof activeForm.requestSubmit === "function") {
-                        activeForm.requestSubmit();
-                    } else {
-                        activeForm.submit();
-                    }
-                });
+                hdrSaveBtn.classList.add("is-active");
+
+                if (!hdrSaveBtn.dataset.bound) {
+                    hdrSaveBtn.dataset.bound = "1";
+                    hdrSaveBtn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        if (typeof activeForm.requestSubmit === "function") {
+                            activeForm.requestSubmit();
+                        } else {
+                            activeForm.submit();
+                        }
+                    });
+                }
             }
         }
 
-        // 2. Activate Header Delete on Detail pages, Delete confirm pages, or Module Edit pages
-        if (hdrDeleteBtn) {
+        // Activate Delete button on Detail pages, Delete confirm pages, or Module Edit pages
+        if (hdrDeleteBtn && !isAllOrgs) {
             let deleteHref = null;
-            if (mainArea) {
-                const delLink = mainArea.querySelector("a[href*='/delete/']");
-                if (delLink) {
-                    deleteHref = delLink.getAttribute("href");
-                }
+            const delLink = mainArea.querySelector("a[href*='/delete/']");
+            if (delLink) {
+                deleteHref = delLink.getAttribute("href");
             }
             if (!deleteHref) {
                 const editMatch = path.match(/^(\/module\/[^\/]+\/[^\/]+)\/edit\/?$/);
@@ -1027,22 +1063,21 @@
                     deleteHref = editMatch[1] + "/delete/";
                 }
             }
-
             if (deleteHref) {
-                hdrDeleteBtn.href = deleteHref;
+                hdrDeleteBtn.setAttribute("href", deleteHref);
                 hdrDeleteBtn.classList.remove("is-disabled");
+                hdrDeleteBtn.classList.add("is-active");
                 hdrDeleteBtn.removeAttribute("aria-disabled");
             }
         }
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", syncHeaderCrudButtons);
+        document.addEventListener("DOMContentLoaded", activateHeaderCrud);
     } else {
-        syncHeaderCrudButtons();
+        activateHeaderCrud();
     }
 })();
 </script>
-
 </body>
 </html>
