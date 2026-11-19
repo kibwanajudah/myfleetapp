@@ -2,10 +2,7 @@
 {% block header_title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="heading">
-  <div class="heading-actions">
-    <a class="button secondary " href="javascript:history.back()" aria-label="Back">BACK</a>
   </div>
-</div>
 
 <form id="apexfleet-record-form" method="post" enctype="multipart/form-data" class="card form-card">
   {% csrf_token %}

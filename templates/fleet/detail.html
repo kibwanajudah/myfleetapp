@@ -11,7 +11,6 @@
     {% if kind == 'driver' %}
       <a class="button secondary" href="{% url 'driver_certificates' obj.pk %}">Certificates</a>
     {% endif %}
-    <a class="button secondary " href="{% url 'module_list' kind %}" aria-label="Back">BACK</a>
     {% if obj.editable|default_if_none:True %}
       <a class="button secondary " href="{% url 'module_edit' kind obj.pk %}" aria-label="Edit">EDIT</a>
     {% endif %}

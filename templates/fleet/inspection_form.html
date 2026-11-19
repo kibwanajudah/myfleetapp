@@ -2,10 +2,7 @@
 {% block content %}
 <div class="heading">
   
-  <div class="heading-actions" style="display:flex;gap:8px;align-items:center;">
-    <a class="button secondary " href="{% url 'module_list' 'inspection' %}" aria-label="Back">BACK</a>
   </div>
-</div>
 
 <form id="apexfleet-inspection-form" method="post" class="card">
   {% csrf_token %}

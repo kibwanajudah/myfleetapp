@@ -797,6 +797,45 @@
             background: #b91c1c !important;
         }
 
+    
+        /* --- Real-Time Searchable Dropdowns --- */
+        .af-select-wrap {
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+        }
+        .af-select-search {
+            width: 100% !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            padding: 4px 10px !important;
+            margin-bottom: 4px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            font-size: 12.5px !important;
+            box-shadow: none !important;
+        }
+        .af-select-search:focus {
+            border-color: #1976d2 !important;
+            box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15) !important;
+            outline: none !important;
+        }
+        .af-org-search {
+            width: 100% !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            padding: 5px 9px !important;
+            margin-bottom: 6px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            font-size: 12.5px !important;
+            color: #0f172a !important;
+            background: #f8fafc !important;
+        }
+
     </style>
 
     {% block extra_head %}{% endblock %}
@@ -1079,5 +1118,93 @@
     }
 })();
 </script>
+<script>
+(function () {
+    function initSearchableDropdowns() {
+        // 1. Make all <select> dropdowns with 5+ options searchable in real time
+        document.querySelectorAll("main select:not([data-no-search])").forEach(function (sel) {
+            if (sel.dataset.searchableReady || sel.disabled || sel.options.length < 5) return;
+            sel.dataset.searchableReady = "1";
+
+            const wrap = document.createElement("div");
+            wrap.className = "af-select-wrap";
+            sel.parentNode.insertBefore(wrap, sel);
+
+            const searchInput = document.createElement("input");
+            searchInput.type = "search";
+            searchInput.className = "af-select-search";
+            searchInput.placeholder = "Type to filter options...";
+            searchInput.setAttribute("aria-label", "Filter dropdown options");
+
+            wrap.appendChild(searchInput);
+            wrap.appendChild(sel);
+
+            const allOptions = Array.from(sel.options).map(function (opt) {
+                return {
+                    value: opt.value,
+                    text: opt.text,
+                    disabled: opt.disabled,
+                    selected: opt.selected
+                };
+            });
+
+            searchInput.addEventListener("input", function () {
+                const q = this.value.trim().toLowerCase();
+                const currentVal = sel.value;
+                sel.innerHTML = "";
+
+                allOptions.forEach(function (item) {
+                    if (!q || item.value === "" || item.value === currentVal || item.text.toLowerCase().includes(q)) {
+                        const opt = document.createElement("option");
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        opt.disabled = item.disabled;
+                        if (item.value === currentVal) opt.selected = true;
+                        sel.appendChild(opt);
+                    }
+                });
+
+                // Auto-highlight first matching non-empty option when filtering
+                if (q && sel.options.length > 0) {
+                    const firstMatch = Array.from(sel.options).find((o) => o.value !== "");
+                    if (firstMatch && !sel.multiple) {
+                        sel.value = firstMatch.value;
+                    }
+                }
+            });
+        });
+
+        // 2. Make the top-right Organization Switcher dropdown searchable in real time
+        document.querySelectorAll("header.topbar .org-dropdown-menu").forEach(function (menu) {
+            if (menu.dataset.orgSearchReady) return;
+            const items = Array.from(menu.querySelectorAll(".org-dropdown-item"));
+            if (items.length < 4) return;
+            menu.dataset.orgSearchReady = "1";
+
+            const orgSearch = document.createElement("input");
+            orgSearch.type = "search";
+            orgSearch.className = "af-org-search";
+            orgSearch.placeholder = "Search organizations...";
+            orgSearch.addEventListener("click", function (e) { e.stopPropagation(); });
+            orgSearch.addEventListener("input", function () {
+                const q = this.value.trim().toLowerCase();
+                items.forEach(function (btn) {
+                    const match = !q || btn.textContent.toLowerCase().includes(q);
+                    btn.style.display = match ? "flex" : "none";
+                });
+            });
+
+            menu.insertBefore(orgSearch, menu.firstChild);
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initSearchableDropdowns);
+    } else {
+        initSearchableDropdowns();
+    }
+})();
+</script>
+
 </body>
 </html>

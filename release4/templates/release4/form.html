@@ -3,8 +3,7 @@
 {% block header_title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="heading" style="display:flex; justify-content:flex-end; margin-bottom:12px;">
-  <a class="button secondary" href="{% url 'release4_records' kind %}">← Back to List</a>
-</div>
+  </div>
 
 <form id="apexfleet-workshop-form" method="post" enctype="multipart/form-data" class="card form-card">
   {% csrf_token %}
