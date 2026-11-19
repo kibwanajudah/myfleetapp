@@ -815,10 +815,12 @@
     const hdrDeleteBtn = document.getElementById("hdrDeleteBtn");
     const mainArea = document.querySelector("main.main-content, main");
 
-    if (hdrSaveBtn && mainArea) {
-        const targetForm = mainArea.querySelector("form[method='post'], form[method='POST']");
+    if (hdrSaveBtn) {
+        const forms = Array.from(document.querySelectorAll("main form, .main-content form"));
+        const targetForm = forms.find((f) => (f.getAttribute("method") || "").toLowerCase() === "post" && !f.action.includes("logout"));
         if (targetForm) {
             hdrSaveBtn.disabled = false;
+            hdrSaveBtn.classList.remove("is-disabled");
             hdrSaveBtn.addEventListener("click", function () {
                 if (typeof targetForm.requestSubmit === "function") {
                     targetForm.requestSubmit();
