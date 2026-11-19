@@ -1342,7 +1342,35 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
 #afContextMenu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #1e293b; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 #afContextMenu button:hover { background: #eff6ff; color: #1d4ed8; }
 
-</style>
+
+        /* --- Full Navigation Pane Collapse & 100% Workspace Expansion --- */
+        body.sidebar-collapsed aside#nav,
+        body.sidebar-collapsed #nav {
+            display: none !important;
+            width: 0 !important;
+            min-width: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            border: 0 !important;
+        }
+
+        body.sidebar-collapsed header.topbar {
+            left: 0 !important;
+            margin-left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        body.sidebar-collapsed .app-layout,
+        body.sidebar-collapsed .workspace,
+        body.sidebar-collapsed main.main-content {
+            margin-left: 0 !important;
+            padding-left: 20px !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+    </style>
 
     {% block extra_head %}{% endblock %}
 </head>
@@ -1723,7 +1751,81 @@ window.afExportExcel = function() {
   var slug = window.location.pathname.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "data";
   var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' +
     rows.map(function(r, i) { return "<tr>" + r.map(function(c) { return "<" + (i===0?"th":"td") + ">" + String(c).replace(/</g, "&lt;") + "</" + (i===0?"th":"td") + ">"; }).join("") + "</tr>"; }).join("") +
-    '</table></body></html>';
+    '</table>
+<script>
+(function () {
+    function setNavCollapsed(collapsed) {
+        var nav = document.getElementById("nav");
+        var btn = document.getElementById("sidebarToggle");
+        var topbar = document.querySelector("header.topbar");
+        var layout = document.querySelector(".app-layout");
+        var main = document.querySelector("main.main-content");
+        var w = window.innerWidth <= 768 ? "215px" : "245px";
+
+        if (collapsed) {
+            document.body.classList.add("sidebar-collapsed");
+            if (nav) {
+                nav.style.setProperty("display", "none", "important");
+                nav.style.setProperty("width", "0px", "important");
+            }
+            if (topbar) {
+                topbar.style.setProperty("left", "0px", "important");
+                topbar.style.setProperty("margin-left", "0px", "important");
+                topbar.style.setProperty("width", "100%", "important");
+            }
+            if (layout) {
+                layout.style.setProperty("margin-left", "0px", "important");
+                layout.style.setProperty("width", "100%", "important");
+            }
+            if (main) {
+                main.style.setProperty("margin-left", "0px", "important");
+                main.style.setProperty("width", "100%", "important");
+            }
+            if (btn) btn.textContent = "»";
+        } else {
+            document.body.classList.remove("sidebar-collapsed");
+            if (nav) {
+                nav.style.setProperty("display", "flex", "important");
+                nav.style.setProperty("width", w, "important");
+                nav.style.setProperty("min-width", w, "important");
+            }
+            if (topbar) {
+                topbar.style.setProperty("left", w, "important");
+                topbar.style.setProperty("margin-left", w, "important");
+                topbar.style.setProperty("width", "calc(100% - " + w + ")", "important");
+            }
+            if (layout) {
+                layout.style.setProperty("margin-left", w, "important");
+                layout.style.setProperty("width", "calc(100% - " + w + ")", "important");
+            }
+            if (main) {
+                main.style.removeProperty("margin-left");
+                main.style.setProperty("width", "100%", "important");
+            }
+            if (btn) btn.textContent = "«";
+        }
+    }
+
+    window.afToggleNav = function (e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        var next = !document.body.classList.contains("sidebar-collapsed");
+        setNavCollapsed(next);
+        try { localStorage.setItem("af_nav_c", next ? "1" : "0"); } catch (err) {}
+        return false;
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var saved = false;
+        try { saved = localStorage.getItem("af_nav_c") === "1"; } catch (err) {}
+        setNavCollapsed(saved);
+    });
+})();
+</script>
+
+</body></html>';
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel" }));
   a.download = "ApexFleet_" + slug + "_" + new Date().toISOString().slice(0, 10) + ".xls";
