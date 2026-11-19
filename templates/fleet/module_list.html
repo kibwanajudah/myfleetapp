@@ -5,12 +5,9 @@
   
   <div class="action-group" style="display:flex;gap:8px;align-items:center;">
     {% if not request.is_all_orgs and request.perms.can_import_export and kind in 'vehicle,driver,fuel,item,inspection' %}
-      <a class="button secondary " href="{% url 'batch_upload' kind %}" aria-label="Upload Csv">UPLOAD CSV</a>
-    {% endif %}
-    <a class="button secondary " href="{% url 'export_csv' kind %}" aria-label="Export Csv">EXPORT CSV</a>
+      {% endif %}
     {% if not request.is_all_orgs %}
-      <a class="button" href="{% url 'module_new' kind %}" title="Add New">Add {{ title|slice:":-1" }}</a>
-    {% endif %}
+      {% endif %}
   </div>
 </div>
 
