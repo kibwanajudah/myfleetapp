@@ -965,3 +965,128 @@ body.nav-pane-collapsed .app-shell,body.nav-pane-collapsed .workspace,body.nav-p
 .text-action-control,.button,.btn,button[type="submit"],button[type="button"],input[type="submit"]{text-transform:uppercase!important;letter-spacing:.035em!important}
 main .button svg,main button svg,.content .button svg,.content button svg,.heading-actions svg,.action-group svg{display:none!important}
 @media (max-width:760px){#navPaneToggle{display:inline-flex!important}}
+
+
+/* ApexFleet system-wide button standard v1 */
+:root {
+  --af-btn-primary:#1976d2;
+  --af-btn-primary-hover:#125ea9;
+  --af-btn-text:#172033;
+  --af-btn-border:#94a3b8;
+  --af-btn-danger:#b42318;
+  --af-btn-disabled:#e2e8f0;
+}
+
+/* All visible actions use words, uppercase labels and predictable dimensions. */
+.button,
+a.button,
+.btn,
+button,
+input[type="submit"],
+input[type="button"],
+.submit-row input {
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:86px!important;
+  min-height:38px!important;
+  height:auto!important;
+  padding:9px 16px!important;
+  border:1px solid var(--af-btn-primary)!important;
+  border-radius:7px!important;
+  background:var(--af-btn-primary)!important;
+  color:#fff!important;
+  font:700 13px/1.2 "Segoe UI",Arial,sans-serif!important;
+  letter-spacing:.04em!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  opacity:1!important;
+  cursor:pointer!important;
+  box-shadow:none!important;
+}
+.button:hover,a.button:hover,.btn:hover,button:hover,input[type="submit"]:hover,input[type="button"]:hover {
+  background:var(--af-btn-primary-hover)!important;
+  border-color:var(--af-btn-primary-hover)!important;
+  color:#fff!important;
+}
+.button.secondary,a.button.secondary,.btn.secondary,button.secondary {
+  background:#fff!important;
+  border-color:var(--af-btn-border)!important;
+  color:var(--af-btn-text)!important;
+}
+.button.secondary:hover,a.button.secondary:hover,.btn.secondary:hover,button.secondary:hover {
+  background:#e8eef5!important;
+  border-color:#475569!important;
+  color:#0f172a!important;
+}
+.button.danger,a.button.danger,.btn-danger,button.danger,
+button[aria-label*="Delete"],a[aria-label*="Delete"] {
+  background:var(--af-btn-danger)!important;
+  border-color:var(--af-btn-danger)!important;
+  color:#fff!important;
+}
+.button:focus-visible,a.button:focus-visible,.btn:focus-visible,button:focus-visible,input[type="submit"]:focus-visible,input[type="button"]:focus-visible {
+  outline:3px solid rgba(25,118,210,.30)!important;
+  outline-offset:2px!important;
+}
+button:disabled,.button[aria-disabled="true"],input:disabled[type="submit"] {
+  background:var(--af-btn-disabled)!important;
+  border-color:#cbd5e1!important;
+  color:#64748b!important;
+  cursor:not-allowed!important;
+  opacity:1!important;
+}
+.heading-actions,.action-group,.form-actions,.filter-actions,.status-controls {
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+}
+/* Compact table actions remain readable, but never become icon squares. */
+td .button,td a.button,td button,.tag button {
+  min-width:68px!important;
+  min-height:32px!important;
+  padding:6px 11px!important;
+  font-size:12px!important;
+}
+/* Hide action SVGs only. Dashboard informational SVGs remain visible. */
+.heading-actions svg,.action-group .button svg,.form-actions svg,td .button svg,button[data-action] svg {display:none!important}
+.btn-symbol,.action-icon {
+  width:auto!important;
+  min-width:86px!important;
+  height:auto!important;
+  min-height:38px!important;
+  padding:9px 16px!important;
+}
+/* Navigation pane arrows are the only symbolic action exception. */
+#navPaneToggle {
+  width:30px!important;
+  min-width:30px!important;
+  height:30px!important;
+  min-height:30px!important;
+  padding:0!important;
+  border-color:rgba(255,255,255,.35)!important;
+  background:rgba(255,255,255,.10)!important;
+  color:#fff!important;
+  font-size:18px!important;
+  letter-spacing:0!important;
+}
+/* Search clear remains a compact word action. */
+#navSearchClear,.search-clear {
+  min-width:46px!important;
+  min-height:24px!important;
+  padding:2px 6px!important;
+  background:transparent!important;
+  border:0!important;
+  color:#334155!important;
+  font-size:10px!important;
+}
+@media(max-width:520px){
+  .heading-actions,.action-group,.form-actions{width:100%!important}
+  .heading-actions>* ,.form-actions>*{flex:1 1 auto!important}
+}
