@@ -1386,16 +1386,16 @@ header.topbar .hdr-btn-upload { background: #0284c7 !important; color: #fff !imp
   <details class="hdr-new-dropdown">
     <summary class="hdr-btn hdr-btn-upload">⬆ Upload ▾</summary>
     <div class="hdr-new-menu">
-      <a href="{% url 'module_batch_upload' 'vehicle' %}">⬆ Upload Vehicles</a>
-      <a href="{% url 'module_batch_upload' 'driver' %}">⬆ Upload Drivers</a>
-      <a href="{% url 'module_batch_upload' 'defect' %}">⬆ Upload Defects</a>
-      <a href="{% url 'module_batch_upload' 'maintenance' %}">⬆ Upload PM Plans</a>
-      <a href="{% url 'module_batch_upload' 'workorder' %}">⬆ Upload Work Orders</a>
-      <a href="{% url 'module_batch_upload' 'customer' %}">⬆ Upload Customers</a>
-      <a href="{% url 'module_batch_upload' 'order' %}">⬆ Upload Customer Orders</a>
-      <a href="{% url 'module_batch_upload' 'fuel' %}">⬆ Upload Fuel Logs</a>
-      <a href="{% url 'module_batch_upload' 'item' %}">⬆ Upload Inventory Items</a>
-      <a href="{% url 'module_batch_upload' 'movement' %}">⬆ Upload Stock Movements</a>
+      <a href="/module/vehicle/batch-upload/">⬆ Upload Vehicles</a>
+      <a href="/module/driver/batch-upload/">⬆ Upload Drivers</a>
+      <a href="/module/defect/batch-upload/">⬆ Upload Defects</a>
+      <a href="/module/maintenance/batch-upload/">⬆ Upload PM Plans</a>
+      <a href="/module/workorder/batch-upload/">⬆ Upload Work Orders</a>
+      <a href="/module/customer/batch-upload/">⬆ Upload Customers</a>
+      <a href="/module/order/batch-upload/">⬆ Upload Customer Orders</a>
+      <a href="/module/fuel/batch-upload/">⬆ Upload Fuel Logs</a>
+      <a href="/module/item/batch-upload/">⬆ Upload Inventory Items</a>
+      <a href="/module/movement/batch-upload/">⬆ Upload Stock Movements</a>
     </div>
   </details>
   {% else %}
@@ -1475,7 +1475,6 @@ header.topbar .hdr-btn-upload { background: #0284c7 !important; color: #fff !imp
                     </form>
                 </div>
             </details>
-        {% endif %}
     </div>
 </header>
 
