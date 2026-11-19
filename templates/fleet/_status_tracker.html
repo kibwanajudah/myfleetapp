@@ -8,7 +8,7 @@
   <form method="post" action="{% url 'advance_status' kind obj.pk %}" class="status-controls no-print">
     {% csrf_token %}
     {% if next_status %}
-      <button type="submit" name="to_status" value="{{ next_status }}" class="button">Advance to {{ next_status }} →</button>
+      <button type="submit" name="to_status" value="{{ next_status }}" class="button">Advance to {{ next_status }}</button>
     {% endif %}
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-left:auto;">
       <input type="text" name="status_note" placeholder="Optional note..." style="width:200px; margin-top:0; padding:8px 10px;">

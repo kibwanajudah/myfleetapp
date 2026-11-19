@@ -55,7 +55,7 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="delete_preset">
             <input type="hidden" name="preset_id" value="{{ p.pk }}">
-            <button type="submit" title="Delete preset" style="background:none !important; border:0 !important; box-shadow:none !important; color:#b91c1c !important; height:auto !important; min-height:0 !important; padding:0 4px !important; font-size:14px !important;">&times;</button>
+            <button type="submit" aria-label="Delete preset" style="background:none !important; border:0 !important; box-shadow:none !important; color:#b91c1c !important; height:auto !important; min-height:0 !important; padding:0 4px !important; font-size:14px !important;">Delete</button>
           </form>
         </span>
       {% endfor %}

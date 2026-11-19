@@ -69,7 +69,7 @@
   <div class="card" style="padding: 18px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h3 style="margin:0; font-size:15.5px;">Maintenance &amp; Defect Action Queue</h3>
-      <a href="{% url 'module_list' 'workorder' %}" class="link-btn" style="font-size:12.5px;">All Work Orders →</a>
+      <a href="{% url 'module_list' 'workorder' %}" class="link-btn" style="font-size:12.5px;">All Work Orders</a>
     </div>
     <div class="tablewrap">
       <table>
@@ -143,7 +143,7 @@
     <div class="card" style="padding: 18px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <h4 style="margin:0; font-size:14.5px; color:#334155;">Monthly Fleet Cost (Fuel &amp; Maintenance)</h4>
-        <a href="{% url 'reports' %}?type=fuel" class="link-btn" style="font-size:12px;">Full Report →</a>
+        <a href="{% url 'reports' %}?type=fuel" class="link-btn" style="font-size:12px;">Full Report</a>
       </div>
       <div class="bar-chart">
         {% for b in monthly_bars %}
