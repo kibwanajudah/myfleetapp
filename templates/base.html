@@ -1429,46 +1429,16 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
         {% if request.user.is_authenticated and request.path != '/' %}
         <div class="header-crud-actions">
             {% if not request.is_all_orgs and request.perms.can_create %}
-            <details class="hdr-new-dropdown">
-                <summary class="hdr-btn hdr-btn-new">+ New ▾</summary>
-                <div class="hdr-new-menu">
-                    <a href="{% url 'module_new' 'vehicle' %}">+ Vehicle</a>
-                    <a href="{% url 'module_new' 'driver' %}">+ Driver</a>
-                    <a href="{% url 'inspection_new' %}">+ Inspection (DVIR)</a>
-                    <a href="{% url 'module_new' 'defect' %}">+ Defect</a>
-                    <a href="{% url 'module_new' 'maintenance' %}">+ PM Plan</a>
-                    <a href="{% url 'module_new' 'workorder' %}">+ Work Order</a>
-                    <a href="{% url 'journey_new' %}">+ Journey Plan</a>
-                    <a href="{% url 'module_new' 'customer' %}">+ Customer</a>
-                    <a href="{% url 'module_new' 'order' %}">+ Customer Order</a>
-                    <a href="{% url 'module_new' 'fuel' %}">+ Fuel Log</a>
-                    <a href="{% url 'module_new' 'item' %}">+ Inventory Item</a>
-                    <a href="{% url 'module_new' 'movement' %}">+ Stock Movement</a>
-                    <a href="{% url 'release3_new' 'purchase-requests' %}">+ Purchase Request</a>
-                    <a href="{% url 'release3_new' 'tyres' %}">+ Tyre</a>
-                </div>
-            </details>
+            <a href="#" id="hdrNewBtn" onclick="window.afOpenNew(event)" class="hdr-btn hdr-btn-new is-active" title="Add Record to Current Module">+ New</a>
             {% else %}
             <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled>+ New</button>
             {% endif %}
-            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled>Save</button>
-            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled">Delete</a>
+
+            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
+            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
+
             {% if not request.is_all_orgs and request.perms.can_create %}
-            <details class="hdr-new-dropdown">
-                <summary class="hdr-btn hdr-btn-upload">⬆ Upload ▾</summary>
-                <div class="hdr-new-menu">
-                    <a href="/module/vehicle/batch-upload/">⬆ Upload Vehicles</a>
-                    <a href="/module/driver/batch-upload/">⬆ Upload Drivers</a>
-                    <a href="/module/defect/batch-upload/">⬆ Upload Defects</a>
-                    <a href="/module/maintenance/batch-upload/">⬆ Upload PM Plans</a>
-                    <a href="/module/workorder/batch-upload/">⬆ Upload Work Orders</a>
-                    <a href="/module/customer/batch-upload/">⬆ Upload Customers</a>
-                    <a href="/module/order/batch-upload/">⬆ Upload Customer Orders</a>
-                    <a href="/module/fuel/batch-upload/">⬆ Upload Fuel Logs</a>
-                    <a href="/module/item/batch-upload/">⬆ Upload Inventory Items</a>
-                    <a href="/module/movement/batch-upload/">⬆ Upload Stock Movements</a>
-                </div>
-            </details>
+            <a href="#" id="hdrUploadBtn" onclick="window.afOpenUpload(event)" class="hdr-btn hdr-btn-upload is-active" title="Batch Upload to Current Module">⬆ Upload</a>
             {% else %}
             <button type="button" class="hdr-btn hdr-btn-upload is-disabled" disabled>⬆ Upload</button>
             {% endif %}
