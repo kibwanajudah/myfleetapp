@@ -553,7 +553,7 @@
     </div>
 
     <div class="topbar-title">
-        {% block header_title %}Control Center{% endblock %}
+        {% block header_title %}{{ title|default:"ApexFleet" }}{% endblock %}
     </div>
 
     <div class="topbar-right">
