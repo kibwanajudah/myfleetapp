@@ -533,6 +533,115 @@
             }
             main.main-content { padding: 14px !important; }
         }
+    
+        /* --- Top-Left Header Action Buttons (New, Save, Delete) --- */
+        header.topbar .header-crud-actions {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            margin-left: 6px !important;
+        }
+
+        header.topbar .hdr-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 5px !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 11px !important;
+            border-radius: 6px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            text-decoration: none !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            transition: background 0.15s ease, opacity 0.15s ease !important;
+            line-height: 1 !important;
+        }
+
+        header.topbar .hdr-btn-new {
+            background: #1976d2 !important;
+            color: #ffffff !important;
+            border-color: #3b82f6 !important;
+        }
+
+        header.topbar .hdr-btn-new:hover {
+            background: #1565c0 !important;
+        }
+
+        header.topbar .hdr-btn-save {
+            background: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #22c55e !important;
+        }
+
+        header.topbar .hdr-btn-save:hover:not(:disabled) {
+            background: #15803d !important;
+        }
+
+        header.topbar .hdr-btn-delete {
+            background: #dc2626 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+        }
+
+        header.topbar .hdr-btn-delete:hover:not(:disabled) {
+            background: #b91c1c !important;
+        }
+
+        header.topbar .hdr-btn:disabled,
+        header.topbar .hdr-btn.is-disabled {
+            opacity: 0.42 !important;
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+        }
+
+        header.topbar .hdr-new-dropdown {
+            position: relative !important;
+            display: inline-block !important;
+        }
+
+        header.topbar .hdr-new-dropdown > summary {
+            list-style: none !important;
+        }
+
+        header.topbar .hdr-new-dropdown > summary::-webkit-details-marker {
+            display: none !important;
+        }
+
+        header.topbar .hdr-new-menu {
+            position: absolute !important;
+            left: 0 !important;
+            top: calc(100% + 8px) !important;
+            min-width: 210px !important;
+            max-height: 360px !important;
+            overflow-y: auto !important;
+            padding: 6px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22) !important;
+            z-index: 1300 !important;
+        }
+
+        header.topbar .hdr-new-menu a {
+            display: flex !important;
+            align-items: center !important;
+            padding: 7px 10px !important;
+            border-radius: 6px !important;
+            color: #1e293b !important;
+            text-decoration: none !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+        }
+
+        header.topbar .hdr-new-menu a:hover {
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+        }
+
     </style>
 
     {% block extra_head %}{% endblock %}
@@ -545,6 +654,37 @@
             <img src="{% static 'img/apexfleet-icon.svg' %}" alt="">
             ApexFleet
         </a>
+
+        {% if request.user.is_authenticated %}
+        <div class="header-crud-actions">
+            {% if not request.is_all_orgs and request.perms.can_create %}
+            <details class="hdr-new-dropdown">
+                <summary class="hdr-btn hdr-btn-new" title="Create New Record">+ New ▾</summary>
+                <div class="hdr-new-menu">
+                    <a href="{% url 'module_new' 'vehicle' %}">+ Vehicle</a>
+                    <a href="{% url 'module_new' 'driver' %}">+ Driver</a>
+                    <a href="{% url 'inspection_new' %}">+ Inspection (DVIR)</a>
+                    <a href="{% url 'module_new' 'defect' %}">+ Defect</a>
+                    <a href="{% url 'module_new' 'maintenance' %}">+ PM Plan</a>
+                    <a href="{% url 'module_new' 'workorder' %}">+ Work Order</a>
+                    <a href="{% url 'journey_new' %}">+ Journey Plan</a>
+                    <a href="{% url 'module_new' 'customer' %}">+ Customer</a>
+                    <a href="{% url 'module_new' 'order' %}">+ Customer Order</a>
+                    <a href="{% url 'module_new' 'fuel' %}">+ Fuel Log</a>
+                    <a href="{% url 'module_new' 'item' %}">+ Inventory Item</a>
+                    <a href="{% url 'module_new' 'movement' %}">+ Stock Movement</a>
+                    <a href="{% url 'release3_new' 'purchase-requests' %}">+ Purchase Request</a>
+                    <a href="{% url 'release3_new' 'tyres' %}">+ Tyre</a>
+                </div>
+            </details>
+            {% else %}
+            <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled title="Select a single organization to create records">+ New</button>
+            {% endif %}
+
+            <button type="button" id="hdrSaveBtn" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
+            <a href="#" id="hdrDeleteBtn" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
+        </div>
+        {% endif %}
         <button type="button" id="navPaneToggle" aria-label="Minimize navigation" aria-expanded="true">«</button>
         
     </div>
@@ -668,5 +808,44 @@
 </div>
 <script src="{% static 'js/app.js' %}?v=20261119.orgswitch1" defer></script>
   {% block extra_js %}{% endblock %}
+<script>document.addEventListener('DOMContentLoaded', function() {
+
+    // Wire top-left Header Save & Delete buttons to the active page content
+    const hdrSaveBtn = document.getElementById("hdrSaveBtn");
+    const hdrDeleteBtn = document.getElementById("hdrDeleteBtn");
+    const mainArea = document.querySelector("main.main-content, main");
+
+    if (hdrSaveBtn && mainArea) {
+        const targetForm = mainArea.querySelector("form[method='post'], form[method='POST']");
+        if (targetForm) {
+            hdrSaveBtn.disabled = false;
+            hdrSaveBtn.addEventListener("click", function () {
+                if (typeof targetForm.requestSubmit === "function") {
+                    targetForm.requestSubmit();
+                } else {
+                    targetForm.submit();
+                }
+            });
+        }
+    }
+
+    if (hdrDeleteBtn && mainArea) {
+        const pageDeleteLink = mainArea.querySelector("a[href*='/delete/']");
+        if (pageDeleteLink) {
+            hdrDeleteBtn.href = pageDeleteLink.getAttribute("href");
+            hdrDeleteBtn.classList.remove("is-disabled");
+            hdrDeleteBtn.removeAttribute("aria-disabled");
+        }
+    }
+
+    document.addEventListener("click", function (event) {
+        document.querySelectorAll("details.hdr-new-dropdown[open]").forEach(function (dd) {
+            if (!dd.contains(event.target)) {
+                dd.removeAttribute("open");
+            }
+        });
+    });
+
+});</script>
 </body>
 </html>
