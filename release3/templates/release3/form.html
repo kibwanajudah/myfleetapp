@@ -1,1 +1,40 @@
-{% extends "base.html" %}{% block title %}{{ title }} | ApexFleet{% endblock %}{% block content %}<div class="heading"></div><form id="apexfleet-procurement-form" method="post" class="card r3-form">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><a class="button secondary" href="{% url 'release3_records' kind %}">Cancel</a></div></form>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ title }} | ApexFleet{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="heading" style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+  <a class="button secondary" href="{% url 'release3_records' kind %}">← Back to List</a>
+</div>
+
+<form id="apexfleet-procurement-form" method="post" enctype="multipart/form-data" class="card form-card">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert-error">
+      {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="form-group {% if field.field.widget.input_type == 'textarea' or field.name == 'justification' or field.name == 'notes' %}span-2{% endif %}">
+        <label for="{{ field.id_for_label }}">
+          {{ field.label }}
+          {% if field.field.required %}<span class="req">*</span>{% endif %}
+        </label>
+        {{ field }}
+        {% if field.help_text %}
+          <small class="help-text">{{ field.help_text }}</small>
+        {% endif %}
+        {% for error in field.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="form-actions">
+    <a href="{% url 'release3_records' kind %}" class="button secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
