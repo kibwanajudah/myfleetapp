@@ -1425,13 +1425,12 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
 
 <header class="topbar">
     <div class="topbar-left">
-        {% if request.user.is_authenticated %}
-                        <button type="button" id="sidebarToggle" onclick="window.afToggleNav(event)" aria-label="Toggle navigation pane" title="Collapse / Expand Navigation Pane">«</button>
-
+        <button type="button" id="sidebarToggle" onclick="window.afToggleNav(event)" aria-label="Toggle navigation" title="Collapse / Expand Navigation">«</button>
+        {% if request.user.is_authenticated and request.path != '/' %}
         <div class="header-crud-actions">
             {% if not request.is_all_orgs and request.perms.can_create %}
             <details class="hdr-new-dropdown">
-                <summary class="hdr-btn hdr-btn-new" title="Create New Record">+ New ▾</summary>
+                <summary class="hdr-btn hdr-btn-new">+ New ▾</summary>
                 <div class="hdr-new-menu">
                     <a href="{% url 'module_new' 'vehicle' %}">+ Vehicle</a>
                     <a href="{% url 'module_new' 'driver' %}">+ Driver</a>
@@ -1450,14 +1449,13 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
                 </div>
             </details>
             {% else %}
-            <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled title="Select a single organization to create records">+ New</button>
+            <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled>+ New</button>
             {% endif %}
-
-            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
-            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
+            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled>Save</button>
+            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled">Delete</a>
             {% if not request.is_all_orgs and request.perms.can_create %}
-            <details class="hdr-new-dropdown" id="hdrUploadDropdown">
-                <summary class="hdr-btn hdr-btn-upload" title="Batch Upload CSV">⬆ Upload ▾</summary>
+            <details class="hdr-new-dropdown">
+                <summary class="hdr-btn hdr-btn-upload">⬆ Upload ▾</summary>
                 <div class="hdr-new-menu">
                     <a href="/module/vehicle/batch-upload/">⬆ Upload Vehicles</a>
                     <a href="/module/driver/batch-upload/">⬆ Upload Drivers</a>
@@ -1476,8 +1474,7 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
             {% endif %}
         </div>
         {% endif %}
-        </div>
-
+    </div>
     <div class="topbar-title">
         {% block header_title %}{{ title|default:"ApexFleet" }}{% endblock %}
     </div>
@@ -1850,7 +1847,51 @@ window.afDeleteRecord = function (e) {
     window.afExportExcel = function () {
         var cm = document.getElementById("afContextMenu"); if (cm) cm.style.display = "none";
         var rows = window.afGetDataRows(); if (!rows.length) return;
-        var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' + rows.map(function (r, i) { return "<tr>" + r.map(function (c) { return "<" + (i === 0 ? "th" : "td") + ">" + String(c).replace(/</g, "&lt;") + "</" + (i === 0 ? "th" : "td") + ">"; }).join("") + "</tr>"; }).join("") + '</table></body></html>';
+        var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' + rows.map(function (r, i) { return "<tr>" + r.map(function (c) { return "<" + (i === 0 ? "th" : "td") + ">" + String(c).replace(/</g, "&lt;") + "</" + (i === 0 ? "th" : "td") + ">"; }).join("") + "</tr>"; }).join("") + '</table>
+<script>
+(function () {
+    document.addEventListener("DOMContentLoaded", function () {
+        var newSummary = document.querySelector("header.topbar .hdr-btn-new");
+        var newDetails = newSummary ? newSummary.closest("details") : null;
+        if (!newSummary || !newDetails || newSummary.classList.contains("is-disabled")) return;
+
+        var path = window.location.pathname;
+        var directNewUrl = null;
+        var modMatch = path.match(/^\/(module|procurement|workshops)\/([^\/]+)\//);
+        if (modMatch) {
+            directNewUrl = "/" + modMatch[1] + "/" + modMatch[2] + "/new/";
+        } else if (path.indexOf("/inspections") === 0) {
+            directNewUrl = "/inspections/new/";
+        } else if (path.indexOf("/journeys") === 0) {
+            directNewUrl = "/journeys/new/";
+        }
+
+        if (directNewUrl) {
+            newSummary.title = "Create New in Current Module (click arrow for all modules)";
+            newSummary.addEventListener("click", function (e) {
+                var rect = newSummary.getBoundingClientRect();
+                // If user clicks the left 75% (+ New label), go straight to current module's New form;
+                // if user clicks the right 25% (▾ arrow), open the full dropdown menu
+                if (e.clientX - rect.left < rect.width * 0.75) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.location.href = directNewUrl;
+                }
+            });
+        }
+    });
+})();
+</script>
+
+
+<script>
+// Preserve exact page URL on browser refresh (F5 / Ctrl+R)
+if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+</script>
+
+</body></html>';
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel" })); a.download = "ApexFleet_Export_" + new Date().toISOString().slice(0, 10) + ".xls"; a.click();
     };
     document.addEventListener("DOMContentLoaded", function () {
