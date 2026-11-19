@@ -1345,6 +1345,16 @@ header.topbar .hdr-btn-upload { background: #0284c7 !important; color: #fff !imp
 #afContextMenu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #1e293b; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 #afContextMenu button:hover { background: #eff6ff; color: #1d4ed8; }
 
+
+header.topbar { z-index: 1500 !important; }
+header.topbar .topbar-left, header.topbar #sidebarToggle, header.topbar .header-crud-actions, header.topbar .hdr-btn, header.topbar .hdr-new-dropdown, header.topbar .hdr-new-dropdown > summary { position: relative !important; z-index: 1600 !important; pointer-events: auto !important; }
+header.topbar .hdr-btn:disabled, header.topbar .hdr-btn.is-disabled { opacity: 0.42 !important; cursor: not-allowed !important; pointer-events: none !important; }
+header.topbar .hdr-btn.is-active, header.topbar .hdr-btn-new:not(.is-disabled), header.topbar .hdr-btn-upload:not(.is-disabled) { opacity: 1 !important; pointer-events: auto !important; cursor: pointer !important; }
+header.topbar .hdr-btn-upload { background: #0284c7 !important; color: #fff !important; border-color: #38bdf8 !important; }
+#afContextMenu { position: fixed; display: none; min-width: 210px; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 12px 28px rgba(15,23,42,.24); padding: 6px; z-index: 99999; }
+#afContextMenu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #1e293b; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+#afContextMenu button:hover { background: #eff6ff; color: #1d4ed8; }
+
 </style>
 
     {% block extra_head %}{% endblock %}
@@ -1353,67 +1363,56 @@ header.topbar .hdr-btn-upload { background: #0284c7 !important; color: #fff !imp
 
 <header class="topbar">
     <div class="topbar-left">
+        <button type="button" id="sidebarToggle" onclick="window.afToggleNav(event)" title="Collapse / Expand Navigation">«</button>
         {% if request.user.is_authenticated %}
-                        <button type="button" id="sidebarToggle" onclick="window.afToggleNav(event)" title="Collapse / Expand Navigation">«</button>
-{% if request.user.is_authenticated %}
-<div class="header-crud-actions">
-  {% if not request.is_all_orgs and request.perms.can_create %}
-  <details class="hdr-new-dropdown">
-    <summary class="hdr-btn hdr-btn-new">+ New ▾</summary>
-    <div class="hdr-new-menu">
-      <a href="{% url 'module_new' 'vehicle' %}">+ Vehicle</a>
-      <a href="{% url 'module_new' 'driver' %}">+ Driver</a>
-      <a href="{% url 'inspection_new' %}">+ Inspection (DVIR)</a>
-      <a href="{% url 'module_new' 'defect' %}">+ Defect</a>
-      <a href="{% url 'module_new' 'maintenance' %}">+ PM Plan</a>
-      <a href="{% url 'module_new' 'workorder' %}">+ Work Order</a>
-      <a href="{% url 'journey_new' %}">+ Journey Plan</a>
-      <a href="{% url 'module_new' 'customer' %}">+ Customer</a>
-      <a href="{% url 'module_new' 'order' %}">+ Customer Order</a>
-      <a href="{% url 'module_new' 'fuel' %}">+ Fuel Log</a>
-      <a href="{% url 'module_new' 'item' %}">+ Inventory Item</a>
-      <a href="{% url 'module_new' 'movement' %}">+ Stock Movement</a>
-      <a href="{% url 'release3_new' 'purchase-requests' %}">+ Purchase Request</a>
-      <a href="{% url 'release3_new' 'tyres' %}">+ Tyre</a>
-    </div>
-  </details>
-  {% else %}
-  <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled>+ New</button>
-  {% endif %}
-  <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled>Save</button>
-  <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled">Delete</a>
-  {% if not request.is_all_orgs and request.perms.can_create %}
-  <details class="hdr-new-dropdown">
-    <summary class="hdr-btn hdr-btn-upload">⬆ Upload ▾</summary>
-    <div class="hdr-new-menu">
-      <a href="/module/vehicle/batch-upload/">⬆ Upload Vehicles</a>
-      <a href="/module/driver/batch-upload/">⬆ Upload Drivers</a>
-      <a href="/module/defect/batch-upload/">⬆ Upload Defects</a>
-      <a href="/module/maintenance/batch-upload/">⬆ Upload PM Plans</a>
-      <a href="/module/workorder/batch-upload/">⬆ Upload Work Orders</a>
-      <a href="/module/customer/batch-upload/">⬆ Upload Customers</a>
-      <a href="/module/order/batch-upload/">⬆ Upload Customer Orders</a>
-      <a href="/module/fuel/batch-upload/">⬆ Upload Fuel Logs</a>
-      <a href="/module/item/batch-upload/">⬆ Upload Inventory Items</a>
-      <a href="/module/movement/batch-upload/">⬆ Upload Stock Movements</a>
-    </div>
-  </details>
-  {% else %}
-  <button type="button" class="hdr-btn hdr-btn-upload is-disabled" disabled>⬆ Upload</button>
-  {% endif %}
-</div>
-{% endif %}
+        <div class="header-crud-actions">
+            {% if not request.is_all_orgs and request.perms.can_create %}
+            <details class="hdr-new-dropdown">
+                <summary class="hdr-btn hdr-btn-new">+ New ▾</summary>
+                <div class="hdr-new-menu">
+                    <a href="{% url 'module_new' 'vehicle' %}">+ Vehicle</a>
+                    <a href="{% url 'module_new' 'driver' %}">+ Driver</a>
+                    <a href="{% url 'inspection_new' %}">+ Inspection (DVIR)</a>
+                    <a href="{% url 'module_new' 'defect' %}">+ Defect</a>
+                    <a href="{% url 'module_new' 'maintenance' %}">+ PM Plan</a>
+                    <a href="{% url 'module_new' 'workorder' %}">+ Work Order</a>
+                    <a href="{% url 'journey_new' %}">+ Journey Plan</a>
+                    <a href="{% url 'module_new' 'customer' %}">+ Customer</a>
+                    <a href="{% url 'module_new' 'order' %}">+ Customer Order</a>
+                    <a href="{% url 'module_new' 'fuel' %}">+ Fuel Log</a>
+                    <a href="{% url 'module_new' 'item' %}">+ Inventory Item</a>
+                    <a href="{% url 'module_new' 'movement' %}">+ Stock Movement</a>
+                    <a href="{% url 'release3_new' 'purchase-requests' %}">+ Purchase Request</a>
+                    <a href="{% url 'release3_new' 'tyres' %}">+ Tyre</a>
+                </div>
             </details>
             {% else %}
-            <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled title="Select a single organization to create records">+ New</button>
+            <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled>+ New</button>
             {% endif %}
-
-            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
-            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
+            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled>Save</button>
+            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled">Delete</a>
+            {% if not request.is_all_orgs and request.perms.can_create %}
+            <details class="hdr-new-dropdown">
+                <summary class="hdr-btn hdr-btn-upload">⬆ Upload ▾</summary>
+                <div class="hdr-new-menu">
+                    <a href="/module/vehicle/batch-upload/">⬆ Upload Vehicles</a>
+                    <a href="/module/driver/batch-upload/">⬆ Upload Drivers</a>
+                    <a href="/module/defect/batch-upload/">⬆ Upload Defects</a>
+                    <a href="/module/maintenance/batch-upload/">⬆ Upload PM Plans</a>
+                    <a href="/module/workorder/batch-upload/">⬆ Upload Work Orders</a>
+                    <a href="/module/customer/batch-upload/">⬆ Upload Customers</a>
+                    <a href="/module/order/batch-upload/">⬆ Upload Customer Orders</a>
+                    <a href="/module/fuel/batch-upload/">⬆ Upload Fuel Logs</a>
+                    <a href="/module/item/batch-upload/">⬆ Upload Inventory Items</a>
+                    <a href="/module/movement/batch-upload/">⬆ Upload Stock Movements</a>
+                </div>
+            </details>
+            {% else %}
+            <button type="button" class="hdr-btn hdr-btn-upload is-disabled" disabled>⬆ Upload</button>
+            {% endif %}
         </div>
         {% endif %}
-        </div>
-
+    </div>
     <div class="topbar-title">
         {% block header_title %}{{ title|default:"ApexFleet" }}{% endblock %}
     </div>
@@ -1618,7 +1617,63 @@ window.afExportExcel = function() {
       if (l && v) rows.push([l.innerText.trim(), (v.value!==undefined?v.value:v.innerText).trim()]);
     });
   }
+  var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' + rows.map((r,i)=>"<tr>"+r.map(c=>`<${i===0?"th":"td"}>${String(c).replace(/</g,"&lt;")}</${i===0?"th":"td"}>`).join("")+"</tr>").join("") + '</table>
+<div id="afContextMenu"><button type="button" onclick="window.afExportExcel()">📊 Export to Excel (.xls)</button><button type="button" onclick="window.print()">🖨 Print Page</button></div>
+<script>
+window.afApplyNav = function(c) {
+  var n = document.getElementById("nav"), b = document.getElementById("sidebarToggle"), t = document.querySelector("header.topbar"), l = document.querySelector(".app-layout");
+  var w = window.innerWidth <= 768 ? "215px" : "245px";
+  document.body.classList.toggle("sidebar-collapsed", c);
+  if (n) { n.style.setProperty("display", c ? "none" : "flex", "important"); n.style.setProperty("width", c ? "0px" : w, "important"); }
+  if (t) { t.style.setProperty("left", c ? "0px" : w, "important"); t.style.setProperty("margin-left", c ? "0px" : w, "important"); t.style.setProperty("width", c ? "100%" : "calc(100% - " + w + ")", "important"); }
+  if (l) { l.style.setProperty("margin-left", c ? "0px" : w, "important"); l.style.setProperty("width", c ? "100%" : "calc(100% - " + w + ")", "important"); }
+  if (b) b.textContent = c ? "»" : "«";
+};
+window.afToggleNav = function(e) { if(e){e.preventDefault();e.stopPropagation();} var c = !document.body.classList.contains("sidebar-collapsed"); window.afApplyNav(c); try{localStorage.setItem("af_nav_c", c?"1":"0");}catch(err){} };
+window.afGetForm = function() {
+  var m = document.querySelector("main.main-content, main") || document.body;
+  return Array.from(m.querySelectorAll("form")).find(f => (f.method||"").toLowerCase()==="post" && !/logout|switch-org|\/status\//i.test(f.action||"") && !f.querySelector("input[value='delete_preset']")) || null;
+};
+window.afSaveForm = function(e) { if(e){e.preventDefault();e.stopPropagation();} var f = window.afGetForm(); if(f) f.requestSubmit ? f.requestSubmit() : f.submit(); };
+window.afGetDel = function() {
+  var m = document.querySelector("main.main-content, main") || document.body;
+  var a = m.querySelector("a[href*='/delete/']"); if(a) return a.getAttribute("href");
+  var match = window.location.pathname.match(/^(\/module\/[^\/]+\/[^\/]+)(?:\/edit)?\/?$/);
+  return (match && !window.location.pathname.endsWith("/new/")) ? match + "/delete/" : null;
+};
+window.afDeleteRecord = function(e) { if(e){e.preventDefault();e.stopPropagation();} var h = window.afGetDel(); if(h) window.location.href = h; };
+window.afExportExcel = function() {
+  var cm = document.getElementById("afContextMenu"); if(cm) cm.style.display="none";
+  var m = document.querySelector("main.main-content, main") || document.body;
+  var tbls = m.querySelectorAll("table"), rows = [];
+  if (tbls.length) {
+    tbls.forEach(t => t.querySelectorAll("tr").forEach(tr => {
+      if (tr.style.display==="none") return;
+      var vals = Array.from(tr.querySelectorAll("th,td")).map(c => c.innerText.replace(/\s+/g," ").trim()).filter(v => !/^(actions|view edit)$/i.test(v));
+      if (vals.length) rows.push(vals);
+    }));
+  } else {
+    rows.push(["Item","Value"]);
+    m.querySelectorAll(".kpi,.card,.form-group").forEach(el => {
+      var l = el.querySelector("small,label,h3"), v = el.querySelector("strong,.num,input,select");
+      if (l && v) rows.push([l.innerText.trim(), (v.value!==undefined?v.value:v.innerText).trim()]);
+    });
+  }
   var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' + rows.map((r,i)=>"<tr>"+r.map(c=>`<${i===0?"th":"td"}>${String(c).replace(/</g,"&lt;")}</${i===0?"th":"td"}>`).join("")+"</tr>").join("") + '</table></body></html>';
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], {type:"application/vnd.ms-excel"}));
+  a.download = "ApexFleet_Export_" + new Date().toISOString().slice(0,10) + ".xls"; a.click();
+};
+document.addEventListener("DOMContentLoaded", function() {
+  window.afApplyNav(localStorage.getItem("af_nav_c")==="1");
+  var sb = document.getElementById("hdrSaveBtn"); if(sb && window.afGetForm()){ sb.disabled=false; sb.classList.remove("is-disabled"); sb.classList.add("is-active"); }
+  var db = document.getElementById("hdrDeleteBtn"), dh = window.afGetDel(); if(db && dh){ db.href=dh; db.classList.remove("is-disabled"); db.classList.add("is-active"); }
+  var cm = document.getElementById("afContextMenu");
+  document.addEventListener("contextmenu", e => { if(!e.target.closest("input,textarea,select")){ e.preventDefault(); cm.style.display="block"; cm.style.left=Math.min(e.clientX, window.innerWidth-220)+"px"; cm.style.top=Math.min(e.clientY, window.innerHeight-90)+"px"; }});
+  document.addEventListener("click", e => { if(cm && !cm.contains(e.target)) cm.style.display="none"; });
+});
+</script>
+
+</body></html>';
   var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], {type:"application/vnd.ms-excel"}));
   a.download = "ApexFleet_Export_" + new Date().toISOString().slice(0,10) + ".xls"; a.click();
 };
