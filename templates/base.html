@@ -1861,6 +1861,154 @@ if (window.history && window.history.replaceState) {
 }
 </script>
 
+
+<script>
+(function () {
+    function resolveModuleNewUrl() {
+        var path = window.location.pathname;
+        // 1. Standard module routes: /module/<kind>/, /procurement/<kind>/, /workshops/<kind>/
+        var m = path.match(/^\/(module|procurement|workshops)\/([^\/]+)(?:\/|$)/);
+        if (m) return "/" + m + "/" + m + "/new/";
+
+        // 2. Inspections & Journeys routes
+        if (/^\/inspections(?:\/|$)/.test(path)) return "/inspections/new/";
+        if (/^\/journeys(?:\/|$)/.test(path)) return "/journeys/new/";
+
+        // 3. Certificate subpages (/drivers/<id>/certificates/ or /vehicles/<id>/certificates/)
+        if (/\/certificates\/?$/.test(path)) return path;
+
+        // 4. Fallback: check any /new/ link inside <main>
+        var mainLink = document.querySelector("main a[href*='/new/']");
+        return mainLink ? mainLink.getAttribute("href") : null;
+    }
+
+    function resolveModuleUploadUrl() {
+        var path = window.location.pathname;
+        var m = path.match(/^\/module\/([^\/]+)(?:\/|$)/);
+        if (m) return "/module/" + m + "/batch-upload/";
+        var mainUpload = document.querySelector("main a[href*='batch-upload'], main a[href*='/upload']");
+        return mainUpload ? mainUpload.getAttribute("href") : null;
+    }
+
+    window.afOpenNew = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        var url = resolveModuleNewUrl();
+        if (url) window.location.href = url;
+        return false;
+    };
+
+    window.afOpenUpload = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        var url = resolveModuleUploadUrl();
+        if (url) window.location.href = url;
+        return false;
+    };
+
+    function getActiveForm() {
+        var main = document.querySelector("main.main-content, main") || document.body;
+        var forms = Array.prototype.slice.call(main.querySelectorAll("form"));
+        for (var i = 0; i < forms.length; i++) {
+            var f = forms[i];
+            var method = (f.getAttribute("method") || "get").toLowerCase();
+            if (method !== "post") continue;
+            var action = (f.getAttribute("action") || "").toLowerCase();
+            if (action.indexOf("logout") !== -1 || action.indexOf("switch-org") !== -1 || action.indexOf("/status/") !== -1) continue;
+            if (f.querySelector("input[name='action'][value='delete_preset']")) continue;
+            return f;
+        }
+        return null;
+    }
+
+    function snapshotForm(form) {
+        var data = [];
+        Array.prototype.slice.call(form.elements).forEach(function (el) {
+            if (!el.name || el.disabled || el.type === "hidden" || el.type === "submit" || el.type === "button") return;
+            if (el.type === "checkbox" || el.type === "radio") {
+                data.push(el.name + "=" + (el.checked ? "1" : "0"));
+            } else if (el.multiple) {
+                var vals = Array.prototype.slice.call(el.options).filter(function (o) { return o.selected; }).map(function (o) { return o.value; });
+                data.push(el.name + "=" + vals.join(","));
+            } else {
+                data.push(el.name + "=" + (el.value || "").trim());
+            }
+        });
+        return data.join("&");
+    }
+
+    function hasAnyNonEmptyInput(form) {
+        return Array.prototype.slice.call(form.elements).some(function (el) {
+            if (!el.name || el.disabled || el.type === "hidden" || el.type === "submit" || el.type === "button") return false;
+            if (el.type === "checkbox" || el.type === "radio") return el.checked;
+            return (el.value || "").trim().length > 0;
+        });
+    }
+
+    function setSaveEnabled(saveBtn, enabled) {
+        if (!saveBtn) return;
+        if (enabled) {
+            saveBtn.disabled = false;
+            saveBtn.removeAttribute("disabled");
+            saveBtn.classList.remove("is-disabled");
+            saveBtn.classList.add("is-active");
+        } else {
+            saveBtn.disabled = true;
+            saveBtn.setAttribute("disabled", "disabled");
+            saveBtn.classList.remove("is-active");
+            saveBtn.classList.add("is-disabled");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        // 1. Wire + New and ⬆ Upload directly to the current module
+        var newBtn = document.getElementById("hdrNewBtn");
+        var newUrl = resolveModuleNewUrl();
+        if (newBtn) {
+            if (newUrl) {
+                newBtn.setAttribute("href", newUrl);
+                newBtn.classList.remove("is-disabled");
+                newBtn.classList.add("is-active");
+            } else {
+                newBtn.classList.remove("is-active");
+                newBtn.classList.add("is-disabled");
+                newBtn.setAttribute("aria-disabled", "true");
+            }
+        }
+
+        var upBtn = document.getElementById("hdrUploadBtn");
+        var upUrl = resolveModuleUploadUrl();
+        if (upBtn) {
+            if (upUrl) {
+                upBtn.setAttribute("href", upUrl);
+                upBtn.classList.remove("is-disabled");
+                upBtn.classList.add("is-active");
+            } else {
+                upBtn.classList.remove("is-active");
+                upBtn.classList.add("is-disabled");
+                upBtn.setAttribute("aria-disabled", "true");
+            }
+        }
+
+        // 2. Keep Save disabled until the form is populated / edited with data
+        var saveBtn = document.getElementById("hdrSaveBtn");
+        var activeForm = getActiveForm();
+        if (saveBtn) {
+            setSaveEnabled(saveBtn, false);
+            if (activeForm) {
+                var initialSnap = snapshotForm(activeForm);
+                var checkDirty = function () {
+                    var currentSnap = snapshotForm(activeForm);
+                    var isPopulated = (currentSnap !== initialSnap) && hasAnyNonEmptyInput(activeForm);
+                    setSaveEnabled(saveBtn, isPopulated);
+                };
+                activeForm.addEventListener("input", checkDirty);
+                activeForm.addEventListener("change", checkDirty);
+                saveBtn.onclick = window.afSaveForm;
+            }
+        }
+    });
+})();
+</script>
+
 </body></html>';
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel" })); a.download = "ApexFleet_Export_" + new Date().toISOString().slice(0, 10) + ".xls"; a.click();
     };
