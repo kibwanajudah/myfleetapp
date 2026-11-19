@@ -1002,7 +1002,9 @@
 <header class="topbar">
     <div class="topbar-left">
         {% if request.user.is_authenticated %}
-                <div class="header-crud-actions">
+                <button type="button" id="sidebarToggle" aria-label="Toggle sidebar" title="Collapse / Expand Navigation">«</button>
+
+        <div class="header-crud-actions">
             {% if not request.is_all_orgs and request.perms.can_create %}
             <details class="hdr-new-dropdown">
                 <summary class="hdr-btn hdr-btn-new" title="Create New Record">+ New ▾</summary>
@@ -1358,5 +1360,18 @@
 })();
 </script>
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggleBtn = document.getElementById("sidebarToggle");
+    if (toggleBtn && !toggleBtn.dataset.bound) {
+        toggleBtn.dataset.bound = "1";
+        toggleBtn.addEventListener("click", function () {
+            document.body.classList.toggle("sidebar-collapsed");
+            toggleBtn.textContent = document.body.classList.contains("sidebar-collapsed") ? "»" : "«";
+        });
+    }
+});
+</script>
 </body>
 </html>
