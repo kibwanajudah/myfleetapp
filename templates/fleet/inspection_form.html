@@ -50,7 +50,7 @@
 
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin: 18px 0 12px;">
     <h3 style="margin:0;">{{ template.name }} (v{{ template.version }})</h3>
-    <button type="button" class="button secondary" onclick="addCustomCheckRow()">+ Add Custom Field</button>
+    <button type="button" class="button secondary" id="addCustomCheckRowBtn">+ Add Custom Field</button>
   </div>
 
   <div class="tablewrap">
@@ -91,36 +91,4 @@
     <a href="{% url 'module_list' 'inspection' %}" class="button secondary">Cancel</a>
   </div>
 </form>
-
-<script>
-function addCustomCheckRow() {
-  const tbody = document.getElementById('checklistBody');
-  const rowNum = tbody.rows.length + 1;
-  const tr = document.createElement('tr');
-  tr.style.background = '#fffbeb';
-  tr.innerHTML = `
-    <td>${rowNum}</td>
-    <td><input type="text" name="custom_label[]" placeholder="Enter custom inspection check item..." required style="margin-top:0;"></td>
-    <td>
-      <select name="custom_severity[]" style="margin-top:0; padding:8px;">
-        <option value="Minor">Minor</option>
-        <option value="Major" selected>Major</option>
-        <option value="Critical">Critical</option>
-      </select>
-    </td>
-    <td>
-      <select name="custom_result[]" style="margin-top:0; padding:8px;">
-        <option value="Pass" selected>Pass</option>
-        <option value="Fail">Fail</option>
-        <option value="NA">N/A</option>
-      </select>
-    </td>
-    <td style="display:flex; gap:6px; align-items:center;">
-      <input type="text" name="custom_comment[]" placeholder="Comment if Fail..." style="margin-top:0;">
-      <button type="button" class="button secondary" onclick="this.closest('tr').remove()" title="Remove row" style="padding:8px 10px;">&times;</button>
-    </td>
-  `;
-  tbody.appendChild(tr);
-}
-</script>
 {% endblock %}

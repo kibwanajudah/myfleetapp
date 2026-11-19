@@ -52,40 +52,4 @@
     </tbody>
   </table>
 </div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const sBox = document.getElementById("relLiveSearch");
-    const sortBox = document.getElementById("relLiveSort");
-    const tbody = document.getElementById("relLiveBody");
-    const countEl = document.getElementById("relLiveCount");
-    if (!tbody) return;
-
-    function updateTable() {
-        const q = (sBox ? sBox.value : "").trim().toLowerCase();
-        const sort = sortBox ? sortBox.value : "-created";
-        const rows = Array.from(tbody.querySelectorAll("tr[data-label]"));
-        rows.sort(function (a, b) {
-            if (sort === "created") return Number(a.dataset.created || 0) - Number(b.dataset.created || 0);
-            if (sort === "alpha_asc") return (a.dataset.label || "").localeCompare(b.dataset.label || "");
-            if (sort === "alpha_desc") return (b.dataset.label || "").localeCompare(a.dataset.label || "");
-            return Number(b.dataset.created || 0) - Number(a.dataset.created || 0);
-        });
-        let shown = 0;
-        rows.forEach(function (r) {
-            tbody.appendChild(r);
-            const hit = !q || (r.textContent || "").toLowerCase().includes(q);
-            r.style.display = hit ? "" : "none";
-            if (hit) shown++;
-        });
-        if (countEl) countEl.textContent = shown + " record(s) found";
-    }
-
-    if (sBox) {
-        sBox.addEventListener("input", updateTable);
-        sBox.addEventListener("keyup", updateTable);
-    }
-    if (sortBox) sortBox.addEventListener("change", updateTable);
-});
-</script>
 {% endblock %}

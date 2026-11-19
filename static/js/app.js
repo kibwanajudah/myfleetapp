@@ -270,3 +270,31 @@ document.addEventListener('DOMContentLoaded', () => {
     search?.addEventListener('input',apply); sort?.addEventListener('change',apply);
   }
 });
+
+
+/* ApexFleet similar-page CSP handlers v3 */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-action="print"]').forEach((b)=>b.addEventListener('click',()=>window.print()));
+  document.querySelectorAll('[data-action="submit-on-change"]').forEach((el)=>el.addEventListener('change',()=>el.form?.requestSubmit()));
+
+  const add=document.getElementById('addCustomCheckRowBtn');
+  const body=document.getElementById('checklistBody');
+  if(add && body) add.addEventListener('click',()=>{
+    const tr=document.createElement('tr'); tr.style.background='#fffbeb';
+    tr.innerHTML='<td>'+(body.rows.length+1)+'</td><td><input type="text" name="custom_label[]" placeholder="Enter custom inspection check item..." required></td><td><select name="custom_severity[]"><option value="Minor">Minor</option><option value="Major" selected>Major</option><option value="Critical">Critical</option></select></td><td><select name="custom_result[]"><option value="Pass" selected>Pass</option><option value="Fail">Fail</option><option value="NA">N/A</option></select></td><td style="display:flex;gap:6px"><input type="text" name="custom_comment[]" placeholder="Comment if Fail..."><button type="button" class="button secondary" data-remove-custom-row="1">&times;</button></td>';
+    body.appendChild(tr);
+  });
+  document.addEventListener('click',(e)=>{const b=e.target.closest('[data-remove-custom-row]');if(b)b.closest('tr')?.remove();});
+
+  const adminSearch=document.getElementById('adminIndexSearch');
+  if(adminSearch){
+    document.querySelectorAll('#content-main .module').forEach((mod)=>{
+      const caption=mod.querySelector('caption, h2'), table=mod.querySelector('table');
+      if(!caption||!table||mod.querySelector('details.admin-module-dropdown'))return;
+      const details=document.createElement('details');details.className='admin-module-dropdown';
+      const summary=document.createElement('summary');summary.textContent=caption.textContent.trim();caption.remove();
+      details.append(summary,table);mod.appendChild(details);
+    });
+    adminSearch.addEventListener('input',()=>{const q=adminSearch.value.trim().toLowerCase();document.querySelectorAll('#content-main .module').forEach((mod)=>{let visible=0;mod.querySelectorAll('tbody tr').forEach((row)=>{const hit=!q||row.textContent.toLowerCase().includes(q);row.style.display=hit?'':'none';if(hit)visible++;});mod.style.display=visible?'':'none';const d=mod.querySelector('details');if(d)d.open=Boolean(q&&visible);});});
+  }
+});

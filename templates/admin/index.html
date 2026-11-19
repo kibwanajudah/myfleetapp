@@ -25,46 +25,4 @@
 </div>
 
 {{ block.super }}
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('#content-main .module').forEach(function(mod) {
-    const caption = mod.querySelector('caption, h2');
-    const table = mod.querySelector('table');
-    if (!caption || !table) return;
-
-    const details = document.createElement('details');
-    details.className = 'admin-module-dropdown';
-
-    const summary = document.createElement('summary');
-    summary.textContent = caption.textContent.trim();
-    caption.remove();
-
-    details.appendChild(summary);
-    details.appendChild(table);
-    mod.appendChild(details);
-  });
-
-  const searchInput = document.getElementById('adminIndexSearch');
-  if (searchInput) {
-    searchInput.addEventListener('input', function() {
-      const q = this.value.trim().toLowerCase();
-      document.querySelectorAll('#content-main .module').forEach(function(mod) {
-        const details = mod.querySelector('details.admin-module-dropdown');
-        let visibleRows = 0;
-        mod.querySelectorAll('tbody tr').forEach(function(row) {
-          const match = !q || row.textContent.toLowerCase().includes(q);
-          row.style.display = match ? '' : 'none';
-          if (match) visibleRows++;
-        });
-        mod.style.display = visibleRows > 0 ? '' : 'none';
-        if (details) {
-          if (q && visibleRows > 0) details.setAttribute('open', '');
-          else if (!q) details.removeAttribute('open');
-        }
-      });
-    });
-  }
-});
-</script>
 {% endblock %}
