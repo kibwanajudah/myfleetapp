@@ -956,3 +956,12 @@ html[data-theme="dark"] .top-user-dropdown{background:#172536;color:#fff;border-
 /* Text action buttons: action controls use words, not icons. */
 .btn-symbol,.action-icon{width:auto!important;min-width:0!important;height:36px!important;padding:0 14px!important;font-size:13px!important;line-height:1!important}
 .action-group .button,.heading-actions .button{white-space:nowrap!important}
+
+
+/* Navigation maximize/minimize and uppercase text actions v4 */
+#navPaneToggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important;font-size:18px!important;font-weight:800!important;line-height:1!important;cursor:pointer!important}
+body.nav-pane-collapsed #nav,.nav-pane-collapsed .sidebar,.nav-pane-collapsed .nav-rail{display:none!important}
+body.nav-pane-collapsed .app-shell,body.nav-pane-collapsed .workspace,body.nav-pane-collapsed main{margin-left:0!important;padding-left:0!important}
+.text-action-control,.button,.btn,button[type="submit"],button[type="button"],input[type="submit"]{text-transform:uppercase!important;letter-spacing:.035em!important}
+main .button svg,main button svg,.content .button svg,.content button svg,.heading-actions svg,.action-group svg{display:none!important}
+@media (max-width:760px){#navPaneToggle{display:inline-flex!important}}

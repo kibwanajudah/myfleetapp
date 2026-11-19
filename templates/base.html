@@ -545,7 +545,7 @@
             <img src="{% static 'img/apexfleet-icon.svg' %}" alt="">
             ApexFleet
         </a>
-        <button type="button" id="sidebarToggle" aria-label="Toggle sidebar">«</button>
+        <button type="button" id="sidebarToggle" aria-label="Toggle sidebar" id="navPaneToggle" type="button" aria-label="Minimize navigation" aria-expanded="true">«</button>
         {% if request.user.is_staff or request.user.is_superuser %}
         <a href="{% url 'admin:index' %}" class="top-link">Setup</a>
         {% endif %}
@@ -669,7 +669,7 @@
         {% block content %}{% endblock %}
     </main>
 </div>
-<script src="{% static 'js/app.js' %}?v=20261119.3" defer></script>
+<script src="{% static 'js/app.js' %}?v=20261119.4" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

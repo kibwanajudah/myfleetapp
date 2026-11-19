@@ -298,3 +298,38 @@ document.addEventListener('DOMContentLoaded', () => {
     adminSearch.addEventListener('input',()=>{const q=adminSearch.value.trim().toLowerCase();document.querySelectorAll('#content-main .module').forEach((mod)=>{let visible=0;mod.querySelectorAll('tbody tr').forEach((row)=>{const hit=!q||row.textContent.toLowerCase().includes(q);row.style.display=hit?'':'none';if(hit)visible++;});mod.style.display=visible?'':'none';const d=mod.querySelector('details');if(d)d.open=Boolean(q&&visible);});});
   }
 });
+
+
+/* ApexFleet navigation pane toggle and text-action enforcement v4 */
+document.addEventListener('DOMContentLoaded', () => {
+  const root=document.documentElement;
+  const toggle=document.getElementById('navPaneToggle');
+  const nav=document.getElementById('nav') || document.querySelector('.sidebar, .nav-rail, aside');
+  const storageKey='apexfleet.navigation.collapsed';
+  const setState=(collapsed, persist=true)=>{
+    root.classList.toggle('nav-pane-collapsed',collapsed);
+    document.body.classList.toggle('nav-pane-collapsed',collapsed);
+    if(nav){nav.classList.toggle('is-collapsed',collapsed);nav.setAttribute('aria-hidden',collapsed?'true':'false');}
+    if(toggle){
+      toggle.textContent=collapsed?'»':'«';
+      toggle.setAttribute('aria-expanded',collapsed?'false':'true');
+      toggle.setAttribute('aria-label',collapsed?'Maximize navigation':'Minimize navigation');
+      toggle.title=collapsed?'Maximize navigation':'Minimize navigation';
+    }
+    if(persist){try{localStorage.setItem(storageKey,collapsed?'1':'0');}catch(_){}}
+  };
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(storageKey)==='1';}catch(_){}
+  setState(collapsed,false);
+  toggle?.addEventListener('click',(event)=>{event.preventDefault();setState(!document.body.classList.contains('nav-pane-collapsed'));});
+
+  // Make visible page actions descriptive and uppercase. Navigation arrows are the only icon exception.
+  const actionSelector='main a.button, main button, .content a.button, .content button, .heading-actions a, .heading-actions button, .action-group a, .action-group button';
+  document.querySelectorAll(actionSelector).forEach((el)=>{
+    if(el.id==='navPaneToggle')return;
+    const visible=(el.textContent||'').replace(/\s+/g,' ').trim();
+    const accessible=el.getAttribute('aria-label')||el.getAttribute('title')||'';
+    if(!visible && accessible)el.textContent=accessible;
+    el.classList.add('text-action-control');
+  });
+});
