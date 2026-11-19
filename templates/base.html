@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}ApexFleet{% endblock %}</title>
     <link rel="icon" href="{% static 'img/apexfleet-icon.svg' %}">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261119.buttons1">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261119.dashboard1">
 
     <style>
         * { box-sizing: border-box; }
@@ -546,9 +546,6 @@
             ApexFleet
         </a>
         <button type="button" id="sidebarToggle" aria-label="Toggle sidebar" id="navPaneToggle" type="button" aria-label="Minimize navigation" aria-expanded="true">«</button>
-        {% if request.user.is_staff or request.user.is_superuser %}
-        <a href="{% url 'admin:index' %}" class="top-link">Setup</a>
-        {% endif %}
         
     </div>
 
