@@ -9,10 +9,46 @@ class VehicleForm(StyledModelForm):
 class DriverForm(StyledModelForm):
     class Meta: model=Driver; exclude=["created_at","updated_at"]; widgets={"licence_expiry":forms.DateInput(attrs={"type":"date"})}
 class WorkOrderForm(StyledModelForm):
-    class Meta: model=WorkOrder; exclude=["work_order_no","created_at","updated_at","completed_at","verified_at","requested_by"]
+    class Meta:
+        model = WorkOrder
+        exclude = ["work_order_no","created_at","updated_at","completed_at","verified_at","requested_by"]
+        labels = {"assigned_user": "Assigned Mechanic(s)"}
+        help_texts = {"assigned_user": "Select an active technician or mechanic registered for this organization."}
+
+    def __init__(self, *args, organization=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        org = organization or getattr(self.instance, "organization", None)
+        field = self.fields.get("assigned_user")
+        if field is not None:
+            # WorkOrder retains its existing user FK for compatibility. Choices are
+            # restricted to active Release 4 Technician records for the selected tenant.
+            from django.contrib.auth import get_user_model
+            from release4.models import TechnicianProfile
+            User = get_user_model()
+            technician_fields = {f.name for f in TechnicianProfile._meta.fields}
+            tech_qs = TechnicianProfile.objects.all()
+            if org is not None:
+                if "organization" in technician_fields:
+                    tech_qs = tech_qs.filter(organization=org)
+                elif "workshop" in technician_fields:
+                    tech_qs = tech_qs.filter(workshop__organization=org)
+            if "active" in technician_fields:
+                tech_qs = tech_qs.filter(active=True)
+            elif "is_active" in technician_fields:
+                tech_qs = tech_qs.filter(is_active=True)
+            user_field = "user" if "user" in technician_fields else None
+            if not user_field:
+                field.queryset = User.objects.none()
+                field.help_text = "Technician records must be linked to user accounts before assignment."
+            else:
+                user_ids = tech_qs.exclude(**{f"{user_field}__isnull": True}).values_list(f"{user_field}_id", flat=True)
+                field.queryset = User.objects.filter(pk__in=user_ids, is_active=True).order_by("first_name", "last_name", "username")
+                field.empty_label = "Select mechanic / technician"
+
     def clean(self):
         data=super().clean()
-        if self.instance.pk and not self.instance.editable: raise forms.ValidationError("Closed work orders cannot be edited.")
+        if self.instance.pk and not self.instance.editable:
+            raise forms.ValidationError("Closed work orders cannot be edited.")
         return data
 class InspectionForm(StyledModelForm):
     class Meta: model=Inspection; exclude=["created_at","updated_at"]; widgets={"performed_at":forms.DateTimeInput(attrs={"type":"datetime-local"})}

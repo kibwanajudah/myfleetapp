@@ -308,7 +308,10 @@ def edit(request, kind, pk=None):
     if isinstance(obj, WorkOrder) and not obj.editable:
         raise PermissionDenied("Completed or closed work orders cannot be edited.")
 
-    form = form_cls(request.POST or None, request.FILES or None, instance=obj)
+    if kind == "workorder":
+        form = form_cls(request.POST or None, request.FILES or None, instance=obj, organization=org)
+    else:
+        form = form_cls(request.POST or None, request.FILES or None, instance=obj)
 
     # Hide organization field from user — system assigns request.org automatically
     if "organization" in form.fields:
