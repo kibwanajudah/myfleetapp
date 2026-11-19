@@ -191,3 +191,82 @@ if (themeToggle) {
     });
   });
 })();
+
+
+/* ApexFleet CSP-safe search and filter wiring v2 */
+document.addEventListener('DOMContentLoaded', () => {
+  const byId = (id) => document.getElementById(id);
+
+  // Current sidebar global search markup from templates/base.html.
+  const input = byId('moduleNavSearch');
+  const resultBox = byId('globalLiveResults');
+  const clearButton = byId('navSearchClear');
+  let searchTimer;
+  let searchAbort;
+  const escapeHtml2 = (value) => String(value ?? '').replace(/[&<>'"]/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+  function closeResults() {
+    if (resultBox) { resultBox.style.display='none'; resultBox.innerHTML=''; }
+  }
+  async function currentGlobalSearch() {
+    if (!input) return;
+    const raw=input.value.trim();
+    const q=raw.toLowerCase();
+    if (clearButton) clearButton.style.display=raw ? 'flex' : 'none';
+    document.querySelectorAll('#nav details.nav-group').forEach((group) => {
+      const title=(group.querySelector('summary')?.textContent || '').toLowerCase();
+      let matches=0;
+      group.querySelectorAll('.flyout a').forEach((link) => {
+        const hit=!q || title.includes(q) || link.textContent.toLowerCase().includes(q);
+        link.style.display=hit ? 'flex' : 'none';
+        if (hit) matches++;
+      });
+      group.style.display=matches ? '' : 'none';
+    });
+    if (!resultBox || raw.length < 2) { closeResults(); return; }
+    if (searchAbort) searchAbort.abort();
+    searchAbort=new AbortController();
+    resultBox.style.display='block';
+    resultBox.innerHTML='<div style="padding:10px 12px">Searching...</div>';
+    try {
+      const endpoint=input.dataset.searchUrl || '/api/live-search/';
+      const response=await fetch(endpoint+'?q='+encodeURIComponent(raw),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'},signal:searchAbort.signal});
+      if (!response.ok) throw new Error('HTTP '+response.status);
+      const data=await response.json();
+      const items=data.results || [];
+      resultBox.innerHTML=items.length ? items.map((item) => '<a href="'+escapeHtml2(item.url)+'"><span class="res-title">'+escapeHtml2(item.label)+'</span><span class="res-meta">'+escapeHtml2(item.subtitle)+'</span></a>').join('') : '<div style="padding:10px 12px">No matching records found.</div>';
+    } catch (error) {
+      if (error.name !== 'AbortError') resultBox.innerHTML='<div style="padding:10px 12px;color:#b91c1c">Search unavailable</div>';
+    }
+  }
+  if (input) input.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer=setTimeout(currentGlobalSearch,220); });
+  if (clearButton && input) clearButton.addEventListener('click', () => { input.value=''; currentGlobalSearch(); input.focus(); });
+
+  // Core module table search, status filter and sort.
+  const body=byId('realtimeTableBody');
+  if (body) {
+    const search=byId('realtimeTableSearch'), status=byId('realtimeStatusFilter'), sort=byId('realtimeSortSelect');
+    const reset=byId('realtimeResetBtn'), count=byId('liveRowCount'), noMatch=byId('noFilterMatchRow');
+    const form=byId('realtimeFilterForm');
+    if (form) form.addEventListener('submit',(e)=>e.preventDefault());
+    const apply=()=>{
+      const q=(search?.value||'').trim().toLowerCase(), st=(status?.value||'').toLowerCase(), order=sort?.value||'-created_at';
+      const rows=[...body.querySelectorAll('tr[data-label]')];
+      rows.sort((a,b)=> order==='created_at' ? +(a.dataset.created||0)- +(b.dataset.created||0) : order==='-updated_at' ? +(b.dataset.updated||0)- +(a.dataset.updated||0) : order==='alpha_asc' ? (a.dataset.label||'').localeCompare(b.dataset.label||'') : order==='alpha_desc' ? (b.dataset.label||'').localeCompare(a.dataset.label||'') : +(b.dataset.created||0)- +(a.dataset.created||0));
+      let shown=0;
+      rows.forEach((row)=>{ body.appendChild(row); const hit=(!q || row.textContent.toLowerCase().includes(q)) && (!st || (row.dataset.status||'').toLowerCase()===st); row.style.display=hit?'':'none'; if(hit) shown++; });
+      if(noMatch){body.appendChild(noMatch);noMatch.style.display=rows.length&&shown===0?'':'none';}
+      if(count) count.textContent=shown+' record(s) found';
+      if(reset) reset.style.display=(q||st||order!=='-created_at')?'inline-flex':'none';
+    };
+    search?.addEventListener('input',apply); status?.addEventListener('change',apply); sort?.addEventListener('change',apply);
+    reset?.addEventListener('click',()=>{if(search)search.value='';if(status)status.value='';if(sort)sort.value='-created_at';apply();});
+  }
+
+  // Release 3 and Release 4 list search/sort.
+  const relBody=byId('relLiveBody');
+  if (relBody) {
+    const search=byId('relLiveSearch'), sort=byId('relLiveSort'), count=byId('relLiveCount');
+    const apply=()=>{const q=(search?.value||'').trim().toLowerCase(), order=sort?.value||'-created';const rows=[...relBody.querySelectorAll('tr[data-label]')];rows.sort((a,b)=>order==='created'?+(a.dataset.created||0)- +(b.dataset.created||0):order==='alpha_asc'?(a.dataset.label||'').localeCompare(b.dataset.label||''):order==='alpha_desc'?(b.dataset.label||'').localeCompare(a.dataset.label||''):+(b.dataset.created||0)- +(a.dataset.created||0));let shown=0;rows.forEach((row)=>{relBody.appendChild(row);const hit=!q||row.textContent.toLowerCase().includes(q);row.style.display=hit?'':'none';if(hit)shown++;});if(count)count.textContent=shown+' record(s) found';};
+    search?.addEventListener('input',apply); sort?.addEventListener('change',apply);
+  }
+});

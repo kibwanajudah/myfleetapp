@@ -549,7 +549,7 @@
         {% if request.user.is_staff or request.user.is_superuser %}
         <a href="{% url 'admin:index' %}" class="top-link">⚙ Setup</a>
         {% endif %}
-        <a href="{% url 'module_list' 'reports' %}" class="top-link">▥ Reports</a>
+        <a href="{% url 'reports' %}" class="top-link">▥ Reports</a>
     </div>
 
     <div class="topbar-title">
@@ -877,6 +877,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-{% block extra_js %}{% endblock %}
+<script src="{% static 'js/app.js' %}?v=20261119.2" defer></script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>
