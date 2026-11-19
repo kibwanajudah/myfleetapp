@@ -558,7 +558,7 @@
 
     <div class="topbar-right">
         {% if request.user.is_authenticated %}
-            {% if request.can_switch_org %}
+            {% if request.user.is_superuser or request.can_switch_org %}
             <details class="org-dropdown">
                 <summary>
                     {% if request.is_all_orgs %}

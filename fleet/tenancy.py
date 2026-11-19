@@ -12,7 +12,8 @@ from .models import Organization, OrganizationMembership, NavigationItem
 
 ALL_MODULES = {
     "vehicle", "driver", "inspection", "defect", "maintenance",
-    "workorder", "journey", "customer", "order", "fuel", "item", "movement", "reports", "procurement"
+    "workorder", "journey", "customer", "order", "fuel", "item", "movement", "reports", "procurement",
+    "workshop"
 }
 
 
@@ -207,7 +208,14 @@ class TenantMiddleware:
                 request.session.pop("active_org_id", None)
                 request.session["active_org_name"] = "All Organizations"
 
-            if admin_flag:
+            if request.user.is_superuser:
+                # A superuser has full control after selecting a single organization.
+                # All Organizations remains aggregate/read-only to prevent ambiguous cross-tenant writes.
+                request.allowed_modules = set(ALL_MODULES)
+                request.perms = {"can_create": True, "can_edit": True, "can_approve": True, "can_import_export": True}
+                request.can_switch_org = True
+                request.all_orgs = list(Organization.objects.order_by("name"))
+            elif admin_flag:
                 request.allowed_modules = set(ALL_MODULES)
                 request.perms = {"can_create": True, "can_edit": True, "can_approve": True, "can_import_export": True}
             elif mem:
