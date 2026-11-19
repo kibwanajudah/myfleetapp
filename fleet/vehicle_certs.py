@@ -29,12 +29,18 @@ def vehicle_certificates(request, pk):
         custom_title = (request.POST.get("custom_title") or "").strip()
         cert_no = (request.POST.get("certificate_no") or "").strip()
         issuer = (request.POST.get("issuing_authority") or "").strip()
-        issued_raw = (request.POST.get("issued_date") or "").strip() or None
+        issued_raw = (request.POST.get("issued_date") or "").strip()
         expiry_raw = (request.POST.get("expiry_date") or "").strip()
+        try:
+            issued_date = date.fromisoformat(issued_raw) if issued_raw else None
+            expiry_date = date.fromisoformat(expiry_raw) if expiry_raw else None
+        except ValueError:
+            issued_date = None
+            expiry_date = None
         notes = (request.POST.get("notes") or "").strip()
         doc_file = request.FILES.get("document_file")
 
-        if not cert_no or not expiry_raw:
+        if not cert_no or not expiry_date:
             messages.error(request, "Certificate / Policy Number and Expiry Date are required.")
         else:
             cert = VehicleCertificate.objects.create(
