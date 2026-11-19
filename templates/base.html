@@ -1769,322 +1769,101 @@ window.afDeleteRecord = function (e) {
 </script>
 
 
+
 <div id="afContextMenu"><button type="button" onclick="window.afExportExcel()">📊 Export to Excel (.xls)</button></div>
 <script>
-window.afGetDataRows = function() {
-  var m = document.querySelector("main.main-content, main") || document.body;
-  var tbls = m.querySelectorAll("table"), rows = [];
-  if (tbls.length) {
-    tbls.forEach(function(t) {
-      t.querySelectorAll("tr").forEach(function(tr) {
-        if (tr.style.display === "none") return;
-        var vals = Array.from(tr.querySelectorAll("th,td")).map(function(c) { return c.innerText.replace(/\s+/g, " ").trim(); }).filter(function(v) { return v && !/^(actions|view edit|no records.*)$/i.test(v); });
-        if (vals.length > 1) rows.push(vals);
-      });
-    });
-  } else {
-    m.querySelectorAll(".kpi, .detail-row, tr").forEach(function(el) {
-      var l = el.querySelector("small, th, label"), v = el.querySelector("strong, .num, td");
-      if (l && v) rows.push([l.innerText.trim(), v.innerText.trim()]);
-    });
-    if (rows.length) rows.unshift(["Metric / Field", "Value"]);
-  }
-  return rows.length > 1 ? rows : [];
-};
-window.afExportExcel = function() {
-  var cm = document.getElementById("afContextMenu"); if (cm) cm.style.display = "none";
-  var rows = window.afGetDataRows();
-  if (!rows.length) return;
-  var slug = window.location.pathname.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "data";
-  var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' +
-    rows.map(function(r, i) { return "<tr>" + r.map(function(c) { return "<" + (i===0?"th":"td") + ">" + String(c).replace(/</g, "&lt;") + "</" + (i===0?"th":"td") + ">"; }).join("") + "</tr>"; }).join("") +
-    '</table>
-<script>
 (function () {
-    function setNavCollapsed(collapsed) {
-        var nav = document.getElementById("nav");
-        var btn = document.getElementById("sidebarToggle");
-        var topbar = document.querySelector("header.topbar");
-        var layout = document.querySelector(".app-layout");
-        var main = document.querySelector("main.main-content");
+    function setNavCollapsed(c) {
+        var nav = document.getElementById("nav"), btn = document.getElementById("sidebarToggle"), top = document.querySelector("header.topbar"), lay = document.querySelector(".app-layout"), main = document.querySelector("main.main-content");
         var w = window.innerWidth <= 768 ? "215px" : "245px";
-
-        if (collapsed) {
-            document.body.classList.add("sidebar-collapsed");
-            if (nav) {
-                nav.style.setProperty("display", "none", "important");
-                nav.style.setProperty("width", "0px", "important");
-            }
-            if (topbar) {
-                topbar.style.setProperty("left", "0px", "important");
-                topbar.style.setProperty("margin-left", "0px", "important");
-                topbar.style.setProperty("width", "100%", "important");
-            }
-            if (layout) {
-                layout.style.setProperty("margin-left", "0px", "important");
-                layout.style.setProperty("width", "100%", "important");
-            }
-            if (main) {
-                main.style.setProperty("margin-left", "0px", "important");
-                main.style.setProperty("width", "100%", "important");
-            }
-            if (btn) btn.textContent = "»";
-        } else {
-            document.body.classList.remove("sidebar-collapsed");
-            if (nav) {
-                nav.style.setProperty("display", "flex", "important");
-                nav.style.setProperty("width", w, "important");
-                nav.style.setProperty("min-width", w, "important");
-            }
-            if (topbar) {
-                topbar.style.setProperty("left", w, "important");
-                topbar.style.setProperty("margin-left", w, "important");
-                topbar.style.setProperty("width", "calc(100% - " + w + ")", "important");
-            }
-            if (layout) {
-                layout.style.setProperty("margin-left", w, "important");
-                layout.style.setProperty("width", "calc(100% - " + w + ")", "important");
-            }
-            if (main) {
-                main.style.removeProperty("margin-left");
-                main.style.setProperty("width", "100%", "important");
-            }
-            if (btn) btn.textContent = "«";
-        }
+        document.body.classList.toggle("sidebar-collapsed", c);
+        if (nav) { nav.style.setProperty("display", c ? "none" : "flex", "important"); nav.style.setProperty("width", c ? "0px" : w, "important"); }
+        if (top) { top.style.setProperty("left", c ? "0px" : w, "important"); top.style.setProperty("margin-left", c ? "0px" : w, "important"); top.style.setProperty("width", c ? "100%" : "calc(100% - " + w + ")", "important"); }
+        if (lay) { lay.style.setProperty("margin-left", c ? "0px" : w, "important"); lay.style.setProperty("width", c ? "100%" : "calc(100% - " + w + ")", "important"); }
+        if (main) { main.style.setProperty("width", "100%", "important"); if (c) main.style.setProperty("margin-left", "0px", "important"); else main.style.removeProperty("margin-left"); }
+        if (btn) btn.textContent = c ? "»" : "«";
     }
+    window.afToggleNav = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } var n = !document.body.classList.contains("sidebar-collapsed"); setNavCollapsed(n); try { localStorage.setItem("af_nav_c", n ? "1" : "0"); } catch (err) {} return false; };
 
-    window.afToggleNav = function (e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        var next = !document.body.classList.contains("sidebar-collapsed");
-        setNavCollapsed(next);
-        try { localStorage.setItem("af_nav_c", next ? "1" : "0"); } catch (err) {}
-        return false;
-    };
-
-    document.addEventListener("DOMContentLoaded", function () {
-        var saved = false;
-        try { saved = localStorage.getItem("af_nav_c") === "1"; } catch (err) {}
-        setNavCollapsed(saved);
-    });
-})();
-</script>
-
-
-<script>
-(function () {
-    function getMainArea() {
-        return document.querySelector("main.main-content, main") || document.body;
+    function getMain() { return document.querySelector("main.main-content, main") || document.body; }
+    function findForm() {
+        return Array.prototype.slice.call(getMain().querySelectorAll("form")).find(function (f) {
+            var m = (f.getAttribute("method") || "get").toLowerCase(), a = (f.getAttribute("action") || "").toLowerCase();
+            return m === "post" && a.indexOf("logout") === -1 && a.indexOf("switch-org") === -1 && a.indexOf("/status/") === -1 && !f.querySelector("input[value='delete_preset']");
+        }) || null;
     }
-
-    function findActiveForm() {
-        var main = getMainArea();
-        var forms = Array.prototype.slice.call(main.querySelectorAll("form"));
-        for (var i = 0; i < forms.length; i++) {
-            var f = forms[i];
-            var method = (f.getAttribute("method") || "get").toLowerCase();
-            if (method !== "post") continue;
-            var action = (f.getAttribute("action") || "").toLowerCase();
-            if (action.indexOf("logout") !== -1 || action.indexOf("switch-org") !== -1 || action.indexOf("/status/") !== -1) continue;
-            if (f.querySelector("input[name='action'][value='delete_preset']")) continue;
-            return f;
-        }
-        return null;
-    }
-
-    function findDeleteTarget() {
+    function findDel() {
         if (document.body.dataset.allOrgs === "true") return null;
-        var main = getMainArea();
-        var path = window.location.pathname;
-
-        // 1. Explicit delete link on Detail / Form page
-        var delLink = main.querySelector("a[href*='/delete/'], a[href*='/delete']");
-        if (delLink) return { type: "link", href: delLink.getAttribute("href") };
-
-        // 2. Currently on a Confirm Delete page with a POST delete form
-        if (/\/delete\/?$/.test(path)) {
-            var delForm = findActiveForm();
-            if (delForm) return { type: "form", form: delForm };
-        }
-
-        // 3. Derive /delete/ URL from Fleet, Procurement, or Workshop detail/edit URLs
-        var match = path.match(/^(\/(?:module|procurement|workshops)\/[^\/]+\/(\d+))(?:\/edit)?\/?$/);
-        if (match) {
-            return { type: "link", href: match + "/delete/" };
-        }
-        return null;
+        var a = getMain().querySelector("a[href*='/delete/'], a[href*='/delete']");
+        if (a) return { type: "link", href: a.getAttribute("href") };
+        if (/\/delete\/?$/.test(window.location.pathname)) { var df = findForm(); if (df) return { type: "form", form: df }; }
+        var m = window.location.pathname.match(/^(\/(?:module|procurement|workshops)\/[^\/]+\/(\d+))(?:\/edit)?\/?$/);
+        return m ? { type: "link", href: m + "/delete/" } : null;
     }
-
-    function getFieldLabel(el) {
-        if (el.id) {
-            var lbl = document.querySelector("label[for='" + el.id + "']");
-            if (lbl) return lbl.textContent.replace(/\*/g, "").trim();
-        }
-        var group = el.closest(".form-group, p, td, div");
-        if (group) {
-            var gLbl = group.querySelector("label, th");
-            if (gLbl) return gLbl.textContent.replace(/\*/g, "").trim();
-        }
-        return el.name || "This field";
+    function getLabel(el) {
+        var lbl = el.id ? document.querySelector("label[for='" + el.id + "']") : null;
+        if (!lbl && el.closest(".form-group, p, td, div")) lbl = el.closest(".form-group, p, td, div").querySelector("label, th");
+        return lbl ? lbl.textContent.replace(/\*/g, "").trim() : (el.name || "Field");
     }
-
     function validateForm(form) {
-        // Clear previous validation state
         form.querySelectorAll(".af-val-banner, .af-inline-err").forEach(function (n) { n.remove(); });
         form.querySelectorAll(".af-field-invalid").forEach(function (n) { n.classList.remove("af-field-invalid"); });
-
-        var errors = [];
-        var firstBadField = null;
-        var fields = Array.prototype.slice.call(form.querySelectorAll("input, select, textarea"));
-
-        fields.forEach(function (el) {
-            if (el.disabled || el.type === "hidden" || el.type === "submit" || el.type === "button") return;
-            var label = getFieldLabel(el);
-            var val = (el.value || "").trim();
-            var msg = "";
-
-            if (el.hasAttribute("required") && !val) {
-                msg = label + " is required.";
-            } else if (val && el.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-                msg = label + " must be a valid email address.";
-            } else if (val && el.type === "number") {
-                var num = Number(val);
-                if (isNaN(num)) {
-                    msg = label + " must be a valid number.";
-                } else if (el.min !== "" && num < Number(el.min)) {
-                    msg = label + " cannot be less than " + el.min + ".";
-                } else if (el.max !== "" && num > Number(el.max)) {
-                    msg = label + " cannot exceed " + el.max + ".";
-                }
-            } else if (!el.checkValidity()) {
-                msg = label + ": " + el.validationMessage;
-            }
-
+        var errs = [], first = null;
+        Array.prototype.slice.call(form.querySelectorAll("input, select, textarea")).forEach(function (el) {
+            if (el.disabled || ["hidden", "submit", "button"].indexOf(el.type) !== -1) return;
+            var lbl = getLabel(el), val = (el.value || "").trim(), msg = "";
+            if (el.hasAttribute("required") && !val) msg = lbl + " is required.";
+            else if (val && el.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) msg = lbl + " must be a valid email.";
+            else if (val && (el.type === "number" || /year|odometer|hours|cost|amount|qty|quantity|price/i.test(el.name || "")) && isNaN(Number(val))) msg = lbl + " must be a valid number.";
+            else if (!el.checkValidity()) msg = lbl + ": " + el.validationMessage;
             if (msg) {
-                errors.push(msg);
-                el.classList.add("af-field-invalid");
-                var errSpan = document.createElement("span");
-                errSpan.className = "af-inline-err";
-                errSpan.textContent = msg;
-                el.parentNode.appendChild(errSpan);
-                if (!firstBadField) firstBadField = el;
+                errs.push(msg); el.classList.add("af-field-invalid");
+                var sp = document.createElement("span"); sp.className = "af-inline-err"; sp.textContent = msg; el.parentNode.appendChild(sp);
+                if (!first) first = el;
             }
         });
-
-        if (errors.length > 0) {
-            var banner = document.createElement("div");
-            banner.className = "af-val-banner";
-            banner.innerHTML = "Please fix the following validation issue(s) before saving:<ul>" +
-                errors.map(function (e) { return "<li>" + e.replace(/</g, "&lt;") + "</li>"; }).join("") +
-                "</ul>";
-            form.insertBefore(banner, form.firstChild);
-            if (firstBadField && typeof firstBadField.focus === "function") {
-                firstBadField.focus();
-                firstBadField.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+        if (errs.length) {
+            var b = document.createElement("div"); b.className = "af-val-banner";
+            b.innerHTML = "Please fix these errors before saving:<ul>" + errs.map(function (e) { return "<li>" + e.replace(/</g, "&lt;") + "</li>"; }).join("") + "</ul>";
+            form.insertBefore(b, form.firstChild);
+            if (first) { first.focus(); first.scrollIntoView({ behavior: "smooth", block: "center" }); }
             return false;
         }
         return true;
     }
-
-    window.afSaveForm = function (e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        var form = findActiveForm();
-        if (!form) return false;
-        if (!validateForm(form)) return false;
-        HTMLFormElement.prototype.submit.call(form);
-        return false;
+    window.afSaveForm = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } var f = findForm(); if (f && validateForm(f)) HTMLFormElement.prototype.submit.call(f); return false; };
+    window.afDeleteRecord = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } var d = findDel(); if (!d) return false; if (d.type === "link") window.location.href = d.href; else HTMLFormElement.prototype.submit.call(d.form); return false; };
+    window.afGetDataRows = function () {
+        var m = getMain(), tbls = m.querySelectorAll("table"), rows = [];
+        if (tbls.length) {
+            tbls.forEach(function (t) { t.querySelectorAll("tr").forEach(function (tr) {
+                if (tr.style.display === "none") return;
+                var v = Array.prototype.slice.call(tr.querySelectorAll("th,td")).map(function (c) { return c.innerText.replace(/\s+/g, " ").trim(); }).filter(function (x) { return x && !/^(actions|view edit|no records.*)$/i.test(x); });
+                if (v.length > 1) rows.push(v);
+            }); });
+        } else {
+            m.querySelectorAll(".kpi, .detail-row, tr").forEach(function (el) { var l = el.querySelector("small, th, label"), v = el.querySelector("strong, .num, td"); if (l && v) rows.push([l.innerText.trim(), v.innerText.trim()]); });
+            if (rows.length) rows.unshift(["Metric / Field", "Value"]);
+        }
+        return rows.length > 1 ? rows : [];
     };
-
-    window.afDeleteRecord = function (e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        var target = findDeleteTarget();
-        if (!target) return false;
-        if (target.type === "link" && target.href) {
-            window.location.href = target.href;
-        } else if (target.type === "form" && target.form) {
-            HTMLFormElement.prototype.submit.call(target.form);
-        }
-        return false;
+    window.afExportExcel = function () {
+        var cm = document.getElementById("afContextMenu"); if (cm) cm.style.display = "none";
+        var rows = window.afGetDataRows(); if (!rows.length) return;
+        var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">' + rows.map(function (r, i) { return "<tr>" + r.map(function (c) { return "<" + (i === 0 ? "th" : "td") + ">" + String(c).replace(/</g, "&lt;") + "</" + (i === 0 ? "th" : "td") + ">"; }).join("") + "</tr>"; }).join("") + '</table></body></html>';
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel" })); a.download = "ApexFleet_Export_" + new Date().toISOString().slice(0, 10) + ".xls"; a.click();
     };
-
-    function syncGlobalCrudButtons() {
-        var saveBtn = document.getElementById("hdrSaveBtn");
-        var delBtn = document.getElementById("hdrDeleteBtn");
-        var activeForm = findActiveForm();
-
-        if (saveBtn && activeForm) {
-            saveBtn.disabled = false;
-            saveBtn.removeAttribute("disabled");
-            saveBtn.classList.remove("is-disabled");
-            saveBtn.classList.add("is-active");
-            saveBtn.onclick = window.afSaveForm;
-
-            // Also validate on Enter-key submit & live field edits
-            if (!activeForm.dataset.valBound) {
-                activeForm.dataset.valBound = "1";
-                activeForm.setAttribute("novalidate", "novalidate");
-                activeForm.addEventListener("submit", function (ev) {
-                    if (!validateForm(activeForm)) {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                    }
-                });
-                activeForm.addEventListener("input", function (ev) {
-                    var t = ev.target;
-                    if (t && t.classList && t.classList.contains("af-field-invalid") && (t.value || "").trim()) {
-                        t.classList.remove("af-field-invalid");
-                        var nextErr = t.parentNode.querySelector(".af-inline-err");
-                        if (nextErr) nextErr.remove();
-                    }
-                });
-            }
-        }
-
-        var delTarget = findDeleteTarget();
-        if (delBtn && delTarget) {
-            if (delTarget.type === "link") delBtn.setAttribute("href", delTarget.href);
-            delBtn.classList.remove("is-disabled");
-            delBtn.classList.add("is-active");
-            delBtn.removeAttribute("aria-disabled");
-            delBtn.onclick = window.afDeleteRecord;
-        }
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", syncGlobalCrudButtons);
-    } else {
-        syncGlobalCrudButtons();
-    }
+    document.addEventListener("DOMContentLoaded", function () {
+        try { setNavCollapsed(localStorage.getItem("af_nav_c") === "1"); } catch (err) { setNavCollapsed(false); }
+        var sb = document.getElementById("hdrSaveBtn"), f = findForm();
+        if (sb && f) { sb.disabled = false; sb.removeAttribute("disabled"); sb.classList.remove("is-disabled"); sb.classList.add("is-active"); sb.onclick = window.afSaveForm; f.setAttribute("novalidate", "novalidate"); f.addEventListener("submit", function (ev) { if (!validateForm(f)) { ev.preventDefault(); ev.stopPropagation(); } }); }
+        var db = document.getElementById("hdrDeleteBtn"), d = findDel();
+        if (db && d) { if (d.type === "link") db.setAttribute("href", d.href); db.classList.remove("is-disabled"); db.classList.add("is-active"); db.removeAttribute("aria-disabled"); db.onclick = window.afDeleteRecord; }
+        var cm = document.getElementById("afContextMenu");
+        document.addEventListener("contextmenu", function (e) { if (!cm || e.target.closest("input, textarea, select")) return; if (window.afGetDataRows().length > 1) { e.preventDefault(); cm.style.display = "block"; cm.style.left = Math.min(e.clientX, window.innerWidth - 225) + "px"; cm.style.top = Math.min(e.clientY, window.innerHeight - 60) + "px"; } else cm.style.display = "none"; });
+        document.addEventListener("click", function (e) { if (cm && !cm.contains(e.target)) cm.style.display = "none"; });
+    });
 })();
 </script>
 
-</body></html>';
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel" }));
-  a.download = "ApexFleet_" + slug + "_" + new Date().toISOString().slice(0, 10) + ".xls";
-  a.click();
-};
-document.addEventListener("contextmenu", function(e) {
-  var cm = document.getElementById("afContextMenu");
-  if (!cm || e.target.closest("input, textarea, select")) return;
-  var rows = window.afGetDataRows();
-  if (rows.length > 1) {
-    e.preventDefault();
-    cm.style.display = "block";
-    cm.style.left = Math.min(e.clientX, window.innerWidth - 225) + "px";
-    cm.style.top = Math.min(e.clientY, window.innerHeight - 60) + "px";
-  } else {
-    cm.style.display = "none";
-  }
-});
-document.addEventListener("click", function(e) {
-  var cm = document.getElementById("afContextMenu");
-  if (cm && !cm.contains(e.target)) cm.style.display = "none";
-});
-</script>
-
-</body>
-</html>
+</body></html>
