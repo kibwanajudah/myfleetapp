@@ -80,3 +80,59 @@
     });
   });
 })();
+
+// Fleet list multi-selection controls. Kept in the external shell bundle so it
+// works under the production Content-Security-Policy, which blocks inline JS.
+(() => {
+  'use strict';
+  const form = document.getElementById('bulkDeleteForm');
+  const headerDelete = document.getElementById('hdrDeleteBtn');
+  if (!form || !headerDelete) return;
+
+  const selector = '.record-selector[name="selected_records"]';
+  const all = document.getElementById('selectAllRecords');
+  const count = document.getElementById('selectionCount');
+  const boxes = () => [...form.querySelectorAll(selector)];
+  const visibleBoxes = () => boxes().filter(box => box.closest('tr')?.offsetParent !== null);
+
+  function refreshHeaderDelete() {
+    const selected = boxes().filter(box => box.checked);
+    const active = selected.length > 0;
+    if (count) count.textContent = `${selected.length} selected`;
+    if (all) {
+      const visible = visibleBoxes();
+      all.checked = visible.length > 0 && visible.every(box => box.checked);
+      all.indeterminate = visible.some(box => box.checked) && !all.checked;
+    }
+    headerDelete.classList.toggle('is-active', active);
+    headerDelete.classList.toggle('is-disabled', !active);
+    headerDelete.setAttribute('aria-disabled', active ? 'false' : 'true');
+    headerDelete.setAttribute('tabindex', active ? '0' : '-1');
+    headerDelete.title = active
+      ? `Delete ${selected.length} selected record${selected.length === 1 ? '' : 's'}`
+      : 'Select a record to delete';
+  }
+
+  document.addEventListener('change', event => {
+    if (event.target.matches(selector)) refreshHeaderDelete();
+    if (all && event.target === all) {
+      visibleBoxes().forEach(box => { box.checked = all.checked; });
+      refreshHeaderDelete();
+    }
+  });
+
+  headerDelete.addEventListener('click', event => {
+    const selected = boxes().filter(box => box.checked);
+    if (!selected.length) {
+      event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    const noun = selected.length === 1 ? 'record' : 'records';
+    if (window.confirm(`Delete ${selected.length} selected ${noun}? Linked records will block the operation. This cannot be undone.`)) {
+      form.requestSubmit ? form.requestSubmit() : form.submit();
+    }
+  }, true);
+
+  refreshHeaderDelete();
+})();

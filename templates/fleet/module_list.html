@@ -22,49 +22,5 @@
 </tr>{% endwith %}{% empty %}<tr class="empty-db-row"><td colspan="{{ display_fields|length|add:'2' }}" style="text-align:center;padding:28px;">No records found.</td></tr>{% endfor %}
 <tr id="noFilterMatchRow" style="display:none;"><td colspan="{{ display_fields|length|add:'2' }}" style="text-align:center;padding:28px;">No records match the current filters.</td></tr>
 </tbody></table></div></form>
-<script>
-(() => {
-  'use strict';
-  const form = document.getElementById('bulkDeleteForm');
-  const boxes = [...form.querySelectorAll('.record-selector')];
-  const all = document.getElementById('selectAllRecords');
-  const count = document.getElementById('selectionCount');
-  const headerDelete = document.getElementById('hdrDeleteBtn');
-  function visibleBoxes(){ return boxes.filter(box => box.closest('tr').style.display !== 'none'); }
-  function refresh(){
-    const selected = boxes.filter(box => box.checked);
-    const n = selected.length;
-    count.textContent = `${n} selected`;
-    const visible = visibleBoxes();
-    all.checked = visible.length > 0 && visible.every(box => box.checked);
-    all.indeterminate = visible.some(box => box.checked) && !all.checked;
-    if (headerDelete) {
-      const active = n > 0;
-      headerDelete.classList.toggle('is-active', active);
-      headerDelete.classList.toggle('is-disabled', !active);
-      headerDelete.setAttribute('aria-disabled', active ? 'false' : 'true');
-      headerDelete.setAttribute('tabindex', active ? '0' : '-1');
-      headerDelete.title = active ? `Delete ${n} selected record${n === 1 ? '' : 's'}` : 'Select a record to delete';
-    }
-  }
-  all.addEventListener('change', () => { visibleBoxes().forEach(box => box.checked = all.checked); refresh(); });
-  boxes.forEach(box => box.addEventListener('change', refresh));
-  form.querySelectorAll('[data-record-row]').forEach(row => {
-    row.addEventListener('click', event => {
-      if (event.target.closest('a, button, input, select, textarea, label')) return;
-      const box = row.querySelector('.record-selector');
-      if (!box) return;
-      box.checked = !box.checked;
-      refresh();
-    });
-  });
-  if (headerDelete) headerDelete.addEventListener('click', event => {
-    const n = boxes.filter(box => box.checked).length;
-    if (!n) { event.preventDefault(); return; }
-    event.preventDefault();
-    if (window.confirm(`Delete ${n} selected record(s)? Linked records will block the entire operation. This cannot be undone.`)) form.requestSubmit();
-  });
-  refresh();
-})();
-</script>
+
 {% endblock %}
