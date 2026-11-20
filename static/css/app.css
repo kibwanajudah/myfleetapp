@@ -1439,3 +1439,5 @@ td .button, td a.button, td button {
     grid-template-columns: 1fr !important;
   }
 }
+/* APEXFLEET_HEADER_EXPORT_MENU_V1 */
+.hdr-export-menu{position:relative}.hdr-export-menu>summary{list-style:none;cursor:pointer}.hdr-export-menu>summary::-webkit-details-marker{display:none}.hdr-export-options{position:absolute;left:0;top:calc(100% + 5px);z-index:1600;min-width:120px;padding:5px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;box-shadow:0 10px 24px rgba(15,23,42,.2)}.hdr-export-options button{display:block!important;width:100%!important;min-width:0!important;min-height:30px!important;height:30px!important;padding:0 10px!important;margin:0 0 3px!important;background:#fff!important;border:0!important;color:#172033!important;text-align:left!important;justify-content:flex-start!important}.hdr-export-options button:hover{background:#e8eef5!important}.hdr-btn-export{background:#475569!important;border-color:#64748b!important;color:#fff!important}
