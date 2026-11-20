@@ -1425,20 +1425,20 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
 
 <header class="topbar">
     <div class="topbar-left">
-        <button type="button" id="sidebarToggle" onclick="window.afToggleNav(event)" aria-label="Toggle navigation" title="Collapse / Expand Navigation">«</button>
+        <button type="button" id="sidebarToggle" aria-label="Toggle navigation" title="Collapse / Expand Navigation">«</button>
         {% if request.user.is_authenticated and request.path != '/' %}
         <div class="header-crud-actions">
             {% if not request.is_all_orgs and request.perms.can_create %}
-            <a href="#" id="hdrNewBtn" onclick="window.afOpenNew(event)" class="hdr-btn hdr-btn-new is-active" title="Add Record to Current Module">+ New</a>
+            <a href="#" id="hdrNewBtn" class="hdr-btn hdr-btn-new is-active" title="Add Record to Current Module">+ New</a>
             {% else %}
             <button type="button" class="hdr-btn hdr-btn-new is-disabled" disabled>+ New</button>
             {% endif %}
 
-            <button type="button" id="hdrSaveBtn" onclick="window.afSaveForm(event)" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
-            <a href="#" id="hdrDeleteBtn" onclick="window.afDeleteRecord(event)" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
+            <button type="button" id="hdrSaveBtn" class="hdr-btn hdr-btn-save" disabled title="Save Active Form">Save</button>
+            <a href="#" id="hdrDeleteBtn" class="hdr-btn hdr-btn-delete is-disabled" aria-disabled="true" title="Delete Current Record">Delete</a>
 
             {% if not request.is_all_orgs and request.perms.can_create %}
-            <a href="#" id="hdrUploadBtn" onclick="window.afOpenUpload(event)" class="hdr-btn hdr-btn-upload is-active" title="Batch Upload to Current Module">⬆ Upload</a>
+            <a href="#" id="hdrUploadBtn" class="hdr-btn hdr-btn-upload is-active" title="Batch Upload to Current Module">⬆ Upload</a>
             {% else %}
             <button type="button" class="hdr-btn hdr-btn-upload is-disabled" disabled>⬆ Upload</button>
             {% endif %}
@@ -1566,64 +1566,5 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
 </div>
 <script src="{% static 'js/app.js' %}?v=20261119.orgswitch1" defer></script>
   {% block extra_js %}{% endblock %}
-<script>document.addEventListener('DOMContentLoaded', function() {
-
-    // Wire top-left Header Save & Delete buttons to the active page content
-    const hdrSaveBtn = document.getElementById("hdrSaveBtn");
-    const hdrDeleteBtn = document.getElementById("hdrDeleteBtn");
-    const mainArea = document.querySelector("main.main-content, main");
-
-    if (hdrSaveBtn) {
-        const forms = Array.from(document.querySelectorAll("main form, .main-content form"));
-        const targetForm = forms.find((f) => (f.getAttribute("method") || "").toLowerCase() === "post" && !f.action.includes("logout"));
-        if (targetForm) {
-            hdrSaveBtn.disabled = false;
-            hdrSaveBtn.classList.remove("is-disabled");
-            hdrSaveBtn.addEventListener("click", function () {
-                if (typeof targetForm.requestSubmit === "function") {
-                    targetForm.requestSubmit();
-                } else {
-                    targetForm.submit();
-                }
-            });
-        }
-    }
-
-    if (hdrDeleteBtn && mainArea) {
-        const pageDeleteLink = mainArea.querySelector("a[href*='/delete/']");
-        if (pageDeleteLink) {
-            hdrDeleteBtn.href = pageDeleteLink.getAttribute("href");
-            hdrDeleteBtn.classList.remove("is-disabled");
-            hdrDeleteBtn.removeAttribute("aria-disabled");
-        }
-    }
-
-    document.addEventListener("click", function (event) {
-        document.querySelectorAll("details.hdr-new-dropdown[open]").forEach(function (dd) {
-            if (!dd.contains(event.target)) {
-                dd.removeAttribute("open");
-            }
-        });
-    });
-
-});</script>
-
-<div id="afContextMenu"><button type="button" onclick="window.afExportExcel()">📊 Export to Excel (.xls)</button></div>
 <script src="/static/js/apexfleet_shell.js?v=1"></script>
-</body></html>';
-        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel" })); a.download = "ApexFleet_Export_" + new Date().toISOString().slice(0, 10) + ".xls"; a.click();
-    };
-    document.addEventListener("DOMContentLoaded", function () {
-        try { setNavCollapsed(localStorage.getItem("af_nav_c") === "1"); } catch (err) { setNavCollapsed(false); }
-        var sb = document.getElementById("hdrSaveBtn"), f = findForm();
-        if (sb && f) { sb.disabled = false; sb.removeAttribute("disabled"); sb.classList.remove("is-disabled"); sb.classList.add("is-active"); sb.onclick = window.afSaveForm; f.setAttribute("novalidate", "novalidate"); f.addEventListener("submit", function (ev) { if (!validateForm(f)) { ev.preventDefault(); ev.stopPropagation(); } }); }
-        var db = document.getElementById("hdrDeleteBtn"), d = findDel();
-        if (db && d) { if (d.type === "link") db.setAttribute("href", d.href); db.classList.remove("is-disabled"); db.classList.add("is-active"); db.removeAttribute("aria-disabled"); db.onclick = window.afDeleteRecord; }
-        var cm = document.getElementById("afContextMenu");
-        document.addEventListener("contextmenu", function (e) { if (!cm || e.target.closest("input, textarea, select")) return; if (window.afGetDataRows().length > 1) { e.preventDefault(); cm.style.display = "block"; cm.style.left = Math.min(e.clientX, window.innerWidth - 225) + "px"; cm.style.top = Math.min(e.clientY, window.innerHeight - 60) + "px"; } else cm.style.display = "none"; });
-        document.addEventListener("click", function (e) { if (cm && !cm.contains(e.target)) cm.style.display = "none"; });
-    });
-})();
-</script>
-
 </body></html>

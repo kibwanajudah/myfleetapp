@@ -16,7 +16,7 @@ fi
 rsync -a --delete   --exclude=.env --exclude=.venv --exclude=media --exclude=logs --exclude=staticfiles   --exclude=deploy_apexfleet.sh --exclude=PACKAGE_MANIFEST.txt   "$SRC_DIR/" "$APP_DIR/"
 chown -R myfleetapp:apache "$APP_DIR"
 find "$APP_DIR" -type d -exec chmod 750 {} +
-find "$APP_DIR" -type f -exec chmod 640 {} +
+find "$APP_DIR" -type f -exec chmod 664 {} +
 chmod 750 "$APP_DIR/manage.py"
 cd "$APP_DIR"
 [[ -x .venv/bin/python ]] || { echo "Missing $APP_DIR/.venv/bin/python" >&2; exit 1; }
