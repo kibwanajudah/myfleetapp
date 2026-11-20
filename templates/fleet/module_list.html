@@ -1,85 +1,85 @@
 {% extends 'base.html' %}
 {% load status_tags %}
 {% block content %}
-<div class="heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-  
-  <div class="action-group" style="display:flex;gap:8px;align-items:center;">
-    {% if not request.is_all_orgs and request.perms.can_import_export and kind in 'vehicle,driver,fuel,item,inspection' %}
-      {% endif %}
-    {% if not request.is_all_orgs %}
-      {% endif %}
-  </div>
-</div>
-
 <form method="get" id="realtimeFilterForm" class="card filter-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;">
   <input type="search" id="realtimeTableSearch" name="q" value="{{ q }}" placeholder="Type to search {{ title|lower }} in real time..." class="filter-search" style="flex:1 1 240px;height:36px;">
-
-  {% if status_choices %}
-    <select id="realtimeStatusFilter" name="status" class="filter-select" style="height:36px;min-width:165px;">
-      <option value="">All Statuses</option>
-      {% for val, label in status_choices %}
-        <option value="{{ val }}" {% if status_val == val %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  {% endif %}
-
-  <select id="realtimeSortSelect" name="sort" class="filter-select" style="height:36px;min-width:175px;">
-    <option value="-created_at" {% if sort_val == '-created_at' %}selected{% endif %}>Newest First</option>
-    <option value="created_at" {% if sort_val == 'created_at' %}selected{% endif %}>Oldest First</option>
-    <option value="-updated_at" {% if sort_val == '-updated_at' %}selected{% endif %}>Recently Updated</option>
-    <option value="alpha_asc">Name (A → Z)</option>
-    <option value="alpha_desc">Name (Z → A)</option>
-  </select>
-
-  <button type="button" id="realtimeResetBtn" class="button secondary" style="display:{% if q or status_val %}inline-flex{% else %}none{% endif %};">Reset</button>
+  {% if status_choices %}<select id="realtimeStatusFilter" name="status" class="filter-select" style="height:36px;min-width:165px;"><option value="">All Statuses</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if status_val == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
+  <select id="realtimeSortSelect" name="sort" class="filter-select" style="height:36px;min-width:175px;"><option value="-created_at" {% if sort_val == '-created_at' %}selected{% endif %}>Newest First</option><option value="created_at" {% if sort_val == 'created_at' %}selected{% endif %}>Oldest First</option><option value="-updated_at" {% if sort_val == '-updated_at' %}selected{% endif %}>Recently Updated</option></select>
+  <button type="button" id="realtimeResetBtn" class="button secondary">Reset</button>
 </form>
 
-<div class="card tablewrap">
-  <table id="realtimeDataTable">
-    <thead>
-      <tr>
-        <th>Record</th>
-        <th>Status</th>
-        <th>Created</th>
-        <th>Updated</th>
-        <th style="text-align:right;">Actions</th>
-      </tr>
-    </thead>
-    <tbody id="realtimeTableBody">
-      {% for x in rows %}
-        <tr data-label="{{ x|lower }}"
-            data-status="{{ x.status|default:''|lower }}"
-            data-created="{{ x.created_at|date:'U' }}"
-            data-updated="{{ x.updated_at|date:'U' }}">
-          <td><a href="{% url 'module_detail' kind x.pk %}" class="row-link"><strong>{{ x }}</strong></a></td>
-          <td>
-            {% if x.status %}
-              <span class="tag {{ x.status|status_badge }}">{{ x.status }}</span>
-            {% else %}
-              <span style="color:#64748b;">—</span>
-            {% endif %}
-          </td>
-          <td>{{ x.created_at|date:'Y-m-d H:i' }}</td>
-          <td>{{ x.updated_at|date:'Y-m-d H:i' }}</td>
-          <td style="text-align:right;">
-            {% if not request.is_all_orgs and x.editable|default_if_none:True %}
-              <a href="{% url 'module_edit' kind x.pk %}" class="button secondary" style="height:30px;min-height:30px;padding:0 10px;font-size:12px;">Edit</a>
-            {% elif not x.editable|default_if_none:True %}
-              <span class="tag">Locked</span>
-            {% else %}
-              <a href="{% url 'module_detail' kind x.pk %}" class="button secondary" style="height:30px;min-height:30px;padding:0 10px;font-size:12px;">View</a>
-            {% endif %}
-          </td>
-        </tr>
-      {% empty %}
-        <tr class="empty-db-row">
-          <td colspan="5" style="text-align:center;padding:28px;color:#64748b;">No records found.</td>
-        </tr>
-      {% endfor %}
-      <tr id="noFilterMatchRow" style="display:none;">
-        <td colspan="5" style="text-align:center;padding:28px;color:#64748b;">No records match your search or filter.</td>
-      </tr>
-    </tbody>
-  </table>
+<div class="card" style="padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <details id="columnChooser" style="position:relative;"><summary class="button secondary" style="cursor:pointer;">Columns</summary>
+    <fieldset style="position:absolute;z-index:20;top:38px;left:0;min-width:190px;background:var(--card,#fff);border:1px solid #cbd5e1;border-radius:8px;padding:10px;box-shadow:0 10px 25px rgba(15,23,42,.18);"><legend class="sr-only">Visible columns</legend>
+      <label><input type="checkbox" data-column-toggle="record" checked> Record</label><br>
+      <label><input type="checkbox" data-column-toggle="status" checked> Status</label><br>
+      <label><input type="checkbox" data-column-toggle="created" checked> Created</label><br>
+      <label><input type="checkbox" data-column-toggle="updated" checked> Updated</label><br>
+      <label><input type="checkbox" data-column-toggle="actions" checked> Actions</label>
+      <button type="button" id="resetColumns" class="button secondary" style="width:100%;margin-top:8px;">Reset columns</button>
+    </fieldset>
+  </details>
+  <span id="selectionCount" aria-live="polite">0 selected</span>
+  {% if not request.is_all_orgs %}<button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="button danger" disabled>Delete selected</button>{% endif %}
 </div>
+
+<form method="post" action="{% url 'module_bulk_delete' kind %}" id="bulkDeleteForm">{% csrf_token %}
+<div class="card tablewrap"><table id="realtimeDataTable"><thead><tr>
+  <th style="width:42px"><input type="checkbox" id="selectAllRecords" aria-label="Select all visible records"></th>
+  <th data-column="record">Record</th><th data-column="status">Status</th><th data-column="created">Created</th><th data-column="updated">Updated</th><th data-column="actions" style="text-align:right;">Actions</th>
+</tr></thead><tbody id="realtimeTableBody">
+{% for x in rows %}<tr data-record-row data-label="{{ x|lower }}" data-status="{{ x.status|default:''|lower }}" data-created="{{ x.created_at|date:'U' }}" data-updated="{{ x.updated_at|date:'U' }}">
+  <td><input type="checkbox" class="record-selector" name="selected_records" value="{{ x.pk }}" aria-label="Select {{ x }}"></td>
+  <td data-column="record"><a href="{% url 'module_detail' kind x.pk %}" class="row-link"><strong>{{ x }}</strong></a></td>
+  <td data-column="status">{% if x.status %}<span class="tag {{ x.status|status_badge }}">{{ x.status }}</span>{% else %}—{% endif %}</td>
+  <td data-column="created">{{ x.created_at|date:'Y-m-d H:i' }}</td><td data-column="updated">{{ x.updated_at|date:'Y-m-d H:i' }}</td>
+  <td data-column="actions" style="text-align:right;">{% if not request.is_all_orgs and x.editable|default_if_none:True %}<a href="{% url 'module_edit' kind x.pk %}" class="button secondary" style="height:30px;min-height:30px;padding:0 10px;font-size:12px;">Edit</a>{% elif not x.editable|default_if_none:True %}<span class="tag">Locked</span>{% else %}<a href="{% url 'module_detail' kind x.pk %}" class="button secondary">View</a>{% endif %}</td>
+</tr>{% empty %}<tr class="empty-db-row"><td colspan="6" style="text-align:center;padding:28px;">No records found.</td></tr>{% endfor %}
+<tr id="noFilterMatchRow" style="display:none;"><td colspan="6" style="text-align:center;padding:28px;">No records match the current filters.</td></tr>
+</tbody></table></div></form>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('bulkDeleteForm');
+  const rows = [...root.querySelectorAll('[data-record-row]')];
+  const boxes = [...root.querySelectorAll('.record-selector')];
+  const all = document.getElementById('selectAllRecords');
+  const count = document.getElementById('selectionCount');
+  const bulk = document.getElementById('bulkDeleteBtn');
+  const storageKey = 'apexfleet.columns.{{ kind|escapejs }}';
+  const columnNames = ['record','status','created','updated','actions'];
+  function visibleBoxes() { return boxes.filter(box => box.closest('tr').style.display !== 'none'); }
+  function refreshSelection() {
+    const n = boxes.filter(box => box.checked).length;
+    count.textContent = `${n} selected`;
+    if (bulk) bulk.disabled = n === 0;
+    const visible = visibleBoxes();
+    all.checked = visible.length > 0 && visible.every(box => box.checked);
+    all.indeterminate = visible.some(box => box.checked) && !all.checked;
+  }
+  all.addEventListener('change', () => { visibleBoxes().forEach(box => box.checked = all.checked); refreshSelection(); });
+  boxes.forEach(box => box.addEventListener('change', refreshSelection));
+  root.addEventListener('submit', event => {
+    const n = boxes.filter(box => box.checked).length;
+    if (!n || !window.confirm(`Delete ${n} selected record(s)? Linked records will block the entire operation. This cannot be undone.`)) event.preventDefault();
+  });
+  function applyColumns(selected) {
+    columnNames.forEach(name => {
+      const show = selected.includes(name);
+      document.querySelectorAll(`[data-column="${name}"]`).forEach(cell => cell.hidden = !show);
+      const toggle = document.querySelector(`[data-column-toggle="${name}"]`); if (toggle) toggle.checked = show;
+    });
+  }
+  let selected = columnNames;
+  try { const saved = JSON.parse(localStorage.getItem(storageKey)); if (Array.isArray(saved) && saved.length) selected = saved.filter(x => columnNames.includes(x)); } catch (_) {}
+  applyColumns(selected);
+  document.querySelectorAll('[data-column-toggle]').forEach(toggle => toggle.addEventListener('change', () => {
+    const chosen = [...document.querySelectorAll('[data-column-toggle]:checked')].map(x => x.dataset.columnToggle);
+    if (!chosen.length) { toggle.checked = true; return; }
+    applyColumns(chosen); try { localStorage.setItem(storageKey, JSON.stringify(chosen)); } catch (_) {}
+  }));
+  document.getElementById('resetColumns').addEventListener('click', () => { applyColumns(columnNames); try { localStorage.removeItem(storageKey); } catch (_) {} });
+  refreshSelection();
+})();
+</script>
 {% endblock %}

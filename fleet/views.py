@@ -772,6 +772,58 @@ def advance_status(request, kind, pk):
     return redirect("module_detail", kind=kind, pk=pk)
 
 
+
+@login_required
+@require_http_methods(["POST"])
+def module_bulk_delete(request, kind):
+    """Delete an explicitly selected set without cascades or cross-tenant access."""
+    org, blocked = _require_active_org_for_write(request, kind)
+    if blocked:
+        return blocked
+    if kind not in CONFIG:
+        raise PermissionDenied
+    _check_module_access(request, kind)
+    perms = getattr(request, "perms", {})
+    if not (request.user.is_superuser or request.user.is_staff or perms.get("can_approve")):
+        raise PermissionDenied("Only administrators or authorized approvers can delete records.")
+
+    selected = list(dict.fromkeys(request.POST.getlist("selected_records")))
+    if not selected:
+        messages.warning(request, "Select at least one record.")
+        return redirect("module_list", kind=kind)
+    if len(selected) > 500:
+        messages.error(request, "A maximum of 500 records can be deleted in one action.")
+        return redirect("module_list", kind=kind)
+
+    model, _, title = CONFIG[kind]
+    objects = list(_scope_org(model.objects.all(), request).filter(pk__in=selected))
+    if len(objects) != len(selected):
+        raise PermissionDenied("One or more selected records are unavailable in the active organization.")
+    locked = [str(obj) for obj in objects if hasattr(obj, "editable") and not obj.editable]
+    if locked:
+        messages.error(request, "Bulk deletion stopped. Locked records: " + ", ".join(locked[:10]))
+        return redirect("module_list", kind=kind)
+
+    try:
+        with _tx.atomic():
+            labels = []
+            for obj in objects:
+                labels.append(str(obj))
+                record_audit(request, obj, "DELETE", _serialize_instance(obj), {})
+                # Individual delete calls deliberately trigger PROTECT checks.
+                obj.delete()
+    except _ProtectedError as exc:
+        protected = ", ".join(str(item) for item in list(exc.protected_objects)[:10])
+        messages.error(
+            request,
+            "No records were deleted. Cascading deletion is disabled and linked "
+            f"records exist: {protected or 'protected dependencies'}."
+        )
+        return redirect("module_list", kind=kind)
+
+    messages.success(request, f"Deleted {len(objects)} {title.lower()} record(s).")
+    return redirect("module_list", kind=kind)
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def module_delete(request, kind, pk):

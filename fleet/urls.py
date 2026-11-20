@@ -16,6 +16,7 @@ urlpatterns = [
     path("module/driver/<str:pk>/certificates/", driver_certificates, name="driver_certificates"),
     path("module/vehicle/<str:pk>/certificates/", vehicle_certificates, name="vehicle_certificates"),
     path("module/<str:kind>/", views.module_list, name="module_list"),
+    path("module/<str:kind>/bulk-delete/", views.module_bulk_delete, name="module_bulk_delete"),
     path("module/<str:kind>/new/", views.edit, name="module_new"),
     path("module/<str:kind>/<str:pk>/", views.module_detail, name="module_detail"),
     path("module/<str:kind>/<str:pk>/status/", views.advance_status, name="advance_status"),
