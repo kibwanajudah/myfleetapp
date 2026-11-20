@@ -8,7 +8,7 @@
   <p style="font-size: 15px;"><strong>{{ obj }}</strong></p>
   <p style="color: var(--muted); font-size: 13.5px;">
     This action permanently removes the record from <strong>{{ request.org.name }}</strong>.
-    If this record is linked to work orders, inspections, journeys, or stock movements, deletion will be blocked automatically to protect audit history.
+    If this record is linked to work orders, inspections, journeys, or stock movements, deletion will be blocked automatically. Cascading deletion is disabled to protect audit history.
   </p>
 
   <form method="post" style="margin-top: 20px; display: flex; gap: 10px;">

@@ -683,19 +683,21 @@ def module_detail(request, kind, pk):
     qs = _scope_org(model.objects.all(), request)
     obj = get_object_or_404(qs, pk=pk)
 
-    skip = {"id", "organization", "created_at", "updated_at"}
+    # Display every stored field so retrieving a record never hides data entered
+    # by the user. System identifiers and timestamps are included for auditability.
     fields = []
-    for f in model._meta.fields:
-        if f.name in skip:
-            continue
-        label = f.verbose_name.capitalize()
+    for f in model._meta.concrete_fields:
+        label = str(f.verbose_name).replace("_", " ").title()
         disp_fn = getattr(obj, f"get_{f.name}_display", None)
         val = disp_fn() if callable(disp_fn) else getattr(obj, f.name)
         if isinstance(val, Decimal):
             val = f"{val:,.1f}"
+        elif val in (None, ""):
+            val = "—"
         fields.append((label, val))
-    fields.append(("Created At", obj.created_at.strftime("%Y-%m-%d %H:%M")))
-    fields.append(("Last Updated", obj.updated_at.strftime("%Y-%m-%d %H:%M")))
+    if kind == "workorder":
+        mechanics = obj.technician_assignments.filter(active=True).select_related("technician__user")
+        fields.append(("Assigned Mechanics", ", ".join(str(a.technician) for a in mechanics) or "—"))
 
     inspection_results = obj.results.select_related("item").order_by("item__display_order") if kind == "inspection" else None
     safety_checks = None
@@ -800,7 +802,7 @@ def module_delete(request, kind, pk):
             messages.success(request, f"Deleted {title[:-1]}: {label}")
             return redirect("module_list", kind=kind)
         except _ProtectedError:
-            messages.error(request, f"Cannot delete '{label}' because it has linked operational records.")
+            messages.error(request, f"Cannot delete '{label}' because linked operational records exist. Cascading deletion is disabled; remove or reassign each dependency explicitly.")
             return redirect("module_detail", kind=kind, pk=pk)
 
     return render(request, "fleet/confirm_delete.html", {

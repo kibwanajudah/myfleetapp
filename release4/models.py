@@ -112,7 +112,7 @@ class SupplierInvoice(TimeStamped):
 
 class WorkOrderTechnicianAssignment(TimeStamped):
     """Tenant-safe many-to-many assignment of registered technicians to work orders."""
-    work_order=models.ForeignKey(WorkOrder,on_delete=models.CASCADE,related_name="technician_assignments")
+    work_order=models.ForeignKey(WorkOrder,on_delete=models.PROTECT,related_name="technician_assignments")
     technician=models.ForeignKey(TechnicianProfile,on_delete=models.PROTECT,related_name="work_order_assignments")
     assigned_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="mechanic_assignments_made",null=True,blank=True)
     lead_mechanic=models.BooleanField(default=False)
