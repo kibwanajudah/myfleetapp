@@ -1,0 +1,64 @@
+/* ApexFleet: full workspace when the navigation pane is collapsed. */
+@media (min-width: 901px) {
+  body.sidebar-collapsed #nav,
+  html.sidebar-collapsed #nav,
+  body.nav-collapsed #nav,
+  html.nav-collapsed #nav {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex: 0 0 0 !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+
+  body.sidebar-collapsed .app-layout,
+  html.sidebar-collapsed .app-layout,
+  body.nav-collapsed .app-layout,
+  html.nav-collapsed .app-layout {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.sidebar-collapsed .workspace,
+  html.sidebar-collapsed .workspace,
+  body.nav-collapsed .workspace,
+  html.nav-collapsed .workspace,
+  body.sidebar-collapsed main.main-content,
+  html.sidebar-collapsed main.main-content,
+  body.nav-collapsed main.main-content,
+  html.nav-collapsed main.main-content {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    flex: 1 1 100% !important;
+  }
+
+  body.sidebar-collapsed .main-content > *,
+  html.sidebar-collapsed .main-content > *,
+  body.nav-collapsed .main-content > *,
+  html.nav-collapsed .main-content > * {
+    max-width: none;
+  }
+}
+
+/* Mobile navigation remains an overlay; page width must never be reduced. */
+@media (max-width: 900px) {
+  .workspace,
+  .app-layout,
+  main.main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
