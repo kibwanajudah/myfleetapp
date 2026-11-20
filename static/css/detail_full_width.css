@@ -1,0 +1,26 @@
+/* Full-width record details on screen; retain A4 constraints only for printing. */
+main.main-content .print-report,
+main.main-content .print-sheet,
+main.main-content .document-sheet,
+main.main-content .detail-page,
+main.main-content .detail-container,
+main.main-content > .card.print-sheet {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  align-self: stretch !important;
+  flex: 1 1 100% !important;
+}
+@media (min-width:901px){
+  body.sidebar-collapsed main.main-content,
+  html.sidebar-collapsed main.main-content,
+  body.nav-collapsed main.main-content,
+  html.nav-collapsed main.main-content{
+    width:100%!important;max-width:none!important;margin:0!important;padding-left:20px!important;padding-right:20px!important
+  }
+}
+@media print{
+  main.main-content .print-report,main.main-content .print-sheet{width:100%!important;max-width:210mm!important;margin:0 auto!important}
+}
