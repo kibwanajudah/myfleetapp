@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load status_tags %}
 {% block content %}
+<style id="APEXFLEET_VEHICLE_CERTIFICATE_ACTIONS">
+.doc-section-title-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.doc-section-title-actions .certificate-action{min-height:30px!important;height:30px!important;padding:0 11px!important;background:#1976d2!important;color:#fff!important;border:1px solid #1976d2!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important}
+@media(max-width:640px){.doc-section-title-actions{align-items:stretch}.doc-section-title-actions .certificate-action{width:100%;justify-content:center}}
+</style>
+
 <div class="print-report">
 <div class="card print-sheet">
   <!-- Executive Document Letterhead -->
@@ -99,7 +105,12 @@
   
   
   {% if vehicle_certs is not None %}
-    <div class="doc-section-title">Vehicle Insurance &amp; Compliance Certificates</div>
+    <div class="doc-section-title doc-section-title-actions">
+  <span>Vehicle Insurance &amp; Compliance Certificates</span>
+  {% if not request.is_all_orgs %}
+    <a href="{% url 'vehicle_certificates' obj.pk %}" class="button certificate-action no-print">Add / Manage Certificates</a>
+  {% endif %}
+</div>
     <table class="doc-table">
       <thead>
         <tr>
@@ -120,7 +131,8 @@
             <td>{{ c.expiry_date|date:"Y-m-d" }}</td>
           </tr>
         {% empty %}
-          <tr><td colspan="5" style="color:var(--muted);">No vehicle certificates uploaded yet.</td></tr>
+          <tr><td colspan="5" style="color:var(--muted);">No vehicle insurance or compliance certificate has been added.
+      {% if not request.is_all_orgs %}<a href="{% url 'vehicle_certificates' obj.pk %}">Add the first certificate</a>.{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -155,7 +167,7 @@
   {% endif %}
 
   {% include "fleet/_status_timeline.html" %}
-  {% include "fleet/_audit_trail.html" %}
+  
 
   <!-- Formal Print Sign-Off Footer -->
   <div class="doc-signatures">
