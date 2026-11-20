@@ -1420,6 +1420,8 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
     </style>
 
     {% block extra_head %}{% endblock %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/dashboard_enterprise.css' %}">
 </head>
 <body class="apexfleet-app">
 
@@ -1567,4 +1569,5 @@ header.topbar .hdr-btn-upload:hover:not(.is-disabled) { background: #0369a1 !imp
 <script src="{% static 'js/app.js' %}?v=20261119.orgswitch1" defer></script>
   {% block extra_js %}{% endblock %}
 <script src="/static/js/apexfleet_shell.js?v=1"></script>
+<script src="{% static 'js/dashboard_enterprise.js' %}" defer></script>
 </body></html>

@@ -2,155 +2,107 @@
 {% load status_tags %}
 {% block header_title %}Dashboard{% endblock %}
 {% block content %}
-<!-- Top-Accented Split KPI Summary Cards -->
-<div class="pro-kpi-grid">
-  <a href="{% url 'module_list' 'maintenance' %}" class="pro-kpi-card accent-navy">
-    <div class="pro-kpi-top">
-      <span class="pro-kpi-title">Equipment Due</span>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+<section id="afDashboard" class="af-dashboard" aria-label="Fleet operations dashboard" data-refresh-seconds="60">
+  <div class="af-dash-command">
+    <div>
+      <p class="af-eyebrow">Operations intelligence</p>
+      <h1>Fleet control center</h1>
+      <p class="af-dash-subtitle">Live operational health, compliance, maintenance and cost signals.</p>
     </div>
-    <div class="pro-kpi-num">{{ due_total }}</div>
-    <div class="pro-kpi-split">
-      <span class="txt-red">{{ overdue_pm }} Overdue</span>
-      <span class="split-div">|</span>
-      <span class="txt-amber">{{ duesoon_pm }} Soon Due</span>
-    </div>
-  </a>
-
-  <a href="{% url 'module_list' 'item' %}" class="pro-kpi-card accent-orange">
-    <div class="pro-kpi-top">
-      <span class="pro-kpi-title">Inventory Low</span>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-    </div>
-    <div class="pro-kpi-num">{{ inv_low_total }}</div>
-    <div class="pro-kpi-split">
-      <span class="txt-red">{{ out_of_stock }} Out of Stock</span>
-      <span class="split-div">|</span>
-      <span class="txt-amber">{{ low_stock_cnt }} Low Stock</span>
-    </div>
-  </a>
-
-  <a href="{% url 'module_list' 'driver' %}" class="pro-kpi-card accent-blue">
-    <div class="pro-kpi-top">
-      <span class="pro-kpi-title">Drivers Compliance</span>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-    </div>
-    <div class="pro-kpi-num">{{ drv_due_total }}</div>
-    <div class="pro-kpi-split">
-      <span class="txt-red">{{ expired_drv }} Expired</span>
-      <span class="split-div">|</span>
-      <span class="txt-amber">{{ expiring_drv }} Expiring Soon</span>
-    </div>
-  </a>
-
-  <a href="{% url 'module_list' 'vehicle' %}" class="pro-kpi-card accent-green">
-    <div class="pro-kpi-top">
-      <span class="pro-kpi-title">Total Fleet</span>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-    </div>
-    <div class="pro-kpi-num">{{ vehicles }}</div>
-    <div class="pro-kpi-split">
-      <span class="txt-green">{{ drivers }} Active Drivers</span>
-      <span class="split-div">|</span>
-      <span class="txt-red">{{ unsafe }} Unsafe</span>
-    </div>
-  </a>
-</div>
-
-<!-- Main 2-Column Workspace: Actionable Queue (Left) + Visual Charts (Right) -->
-<div class="pro-dash-cols">
-  <!-- Left Column: Actionable Maintenance & Defect Queue -->
-  <div class="card" style="padding: 18px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:15.5px;">Maintenance &amp; Defect Action Queue</h3>
-      <a href="{% url 'module_list' 'workorder' %}" class="button secondary dashboard-queue-action">All Work Orders</a>
-    </div>
-    <div class="tablewrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Unit #</th>
-            <th>Due Status</th>
-            <th class="dashboard-action-column">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for q in due_queue %}
-            <tr>
-              <td>
-                <a href="{% url 'module_detail' 'vehicle' q.vehicle.pk %}" class="link-btn">{{ q.vehicle.registration_no }}</a>
-                <div style="font-size:12px; color:var(--muted);">{{ q.vehicle.make }} {{ q.vehicle.model }}</div>
-              </td>
-              <td>
-                <span class="status-dot {% if q.is_urgent %}dot-red{% else %}dot-amber{% endif %}"></span>
-                <span style="font-size:13px; font-weight:600;">{{ q.reason }}</span>
-              </td>
-              <td style="text-align:right;">
-                {% if request.perms.can_create %}
-                  <a href="{% url 'module_new' 'workorder' %}?vehicle={{ q.vehicle.pk }}" class="button dashboard-issue-wo">Issue WO</a>
-                {% endif %}
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="3" style="text-align:center; padding:26px; color:var(--muted);">
-                All vehicles are up to date on scheduled maintenance and defects.
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="af-dash-actions" aria-label="Dashboard controls">
+      <label class="af-filter-label" for="afDashFilter">View</label>
+      <select id="afDashFilter" class="af-dash-select">
+        <option value="all">All operations</option>
+        <option value="risk">Risk & compliance</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="cost">Cost & inventory</option>
+      </select>
+      <button type="button" id="afDashRefresh" class="af-dash-btn" aria-label="Refresh dashboard">Refresh</button>
+      <button type="button" id="afThemeToggle" class="af-dash-btn" aria-pressed="false">Dark mode</button>
     </div>
   </div>
 
-  <!-- Right Column: Work Orders & Orders Donut Charts + 6-Month Spend Bar Chart -->
-  <div style="display:flex; flex-direction:column; gap:18px;">
-    <div class="pro-donut-pair">
-      <div class="card" style="padding: 16px;">
-        <h4 style="margin:0 0 12px; font-size:14px; color:#334155;">Work Orders</h4>
-        <div class="donut-wrap">
-          <div class="donut-ring" style="background: conic-gradient(#22c55e 0% {{ wo_open_pct }}%, #e87722 {{ wo_open_pct }}% 100%);">
-            <div class="donut-hole">{{ wo_tot }}</div>
-          </div>
-          <div class="donut-legend">
-            <div><span class="leg-box" style="background:#22c55e;"></span> {{ wo_open }} Open</div>
-            <div><span class="leg-box" style="background:#e87722;"></span> {{ wo_prog }} In Progress</div>
-          </div>
-        </div>
-      </div>
+  <div class="af-live-strip" role="status" aria-live="polite">
+    <span class="af-live-dot" aria-hidden="true"></span>
+    <span id="afLiveStatus">Live data</span>
+    <span class="af-live-time">Last refreshed <time id="afLastRefresh">just now</time></span>
+  </div>
 
-      <div class="card" style="padding: 16px;">
-        <h4 style="margin:0 0 12px; font-size:14px; color:#334155;">Customer Orders</h4>
-        <div class="donut-wrap">
-          <div class="donut-ring" style="background: conic-gradient(#3b82f6 0% {{ ord_conf_pct }}%, #10b981 {{ ord_conf_pct }}% 100%);">
-            <div class="donut-hole">{{ ord_tot }}</div>
-          </div>
-          <div class="donut-legend">
-            <div><span class="leg-box" style="background:#3b82f6;"></span> {{ ord_conf }} Confirmed</div>
-            <div><span class="leg-box" style="background:#10b981;"></span> {{ ord_disp }} Dispatched</div>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="af-kpi-grid">
+    <a href="{% url 'module_list' 'maintenance' %}" class="af-kpi af-accent-red" data-domain="risk maintenance">
+      <span class="af-kpi-label">Equipment due</span><strong>{{ due_total }}</strong>
+      <span class="af-kpi-meta"><b>{{ overdue_pm }}</b> overdue · {{ duesoon_pm }} soon</span>
+      <span class="af-kpi-trend">Prioritize overdue assets</span>
+    </a>
+    <a href="{% url 'module_list' 'item' %}" class="af-kpi af-accent-amber" data-domain="cost">
+      <span class="af-kpi-label">Inventory exceptions</span><strong>{{ inv_low_total }}</strong>
+      <span class="af-kpi-meta"><b>{{ out_of_stock }}</b> out of stock · {{ low_stock_cnt }} low</span>
+      <span class="af-kpi-trend">Review replenishment</span>
+    </a>
+    <a href="{% url 'module_list' 'driver' %}" class="af-kpi af-accent-blue" data-domain="risk">
+      <span class="af-kpi-label">Driver compliance</span><strong>{{ drv_due_total }}</strong>
+      <span class="af-kpi-meta"><b>{{ expired_drv }}</b> expired · {{ expiring_drv }} expiring</span>
+      <span class="af-kpi-trend">Open compliance records</span>
+    </a>
+    <a href="{% url 'module_list' 'vehicle' %}" class="af-kpi af-accent-green" data-domain="risk maintenance">
+      <span class="af-kpi-label">Fleet availability</span><strong>{{ vehicles }}</strong>
+      <span class="af-kpi-meta"><b>{{ drivers }}</b> active drivers · {{ unsafe }} unsafe</span>
+      <span class="af-kpi-trend">View fleet portfolio</span>
+    </a>
+  </div>
 
-    <!-- 6-Month Fleet Spend Bar Chart -->
-    <div class="card" style="padding: 18px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h4 style="margin:0; font-size:14.5px; color:#334155;">Monthly Fleet Cost (Fuel &amp; Maintenance)</h4>
-        <a href="{% url 'reports' %}?type=fuel" class="button secondary dashboard-report-action">Full Report</a>
-      </div>
-      <div class="bar-chart">
-        {% for b in monthly_bars %}
-          <div class="bar-col">
-            <div class="bar-val">{{ b.amount|fmt1 }}</div>
-            <div class="bar-track">
-              <div class="bar-fill" style="height: {{ b.height_pct }}%;"></div>
-            </div>
-            <div class="bar-lbl">{{ b.label }}</div>
-          </div>
-        {% endfor %}
-      </div>
+  <div class="af-insight-card" data-domain="all risk maintenance cost">
+    <div class="af-insight-icon" aria-hidden="true">AI</div>
+    <div>
+      <p class="af-eyebrow">Smart operational insights</p>
+      <h2>Recommended focus</h2>
+      <ul class="af-insight-list">
+        {% if overdue_pm %}<li><strong>{{ overdue_pm }} overdue maintenance item{{ overdue_pm|pluralize }}</strong> require immediate scheduling.</li>{% endif %}
+        {% if unsafe %}<li><strong>{{ unsafe }} unsafe vehicle{{ unsafe|pluralize }}</strong> should remain unavailable until verified.</li>{% endif %}
+        {% if out_of_stock %}<li><strong>{{ out_of_stock }} stock item{{ out_of_stock|pluralize }}</strong> are unavailable and may delay work orders.</li>{% endif %}
+        {% if expired_drv %}<li><strong>{{ expired_drv }} expired driver credential{{ expired_drv|pluralize }}</strong> require compliance action.</li>{% endif %}
+        {% if not overdue_pm and not unsafe and not out_of_stock and not expired_drv %}<li>No critical exceptions detected. Continue monitoring upcoming maintenance and compliance.</li>{% endif %}
+      </ul>
+      <p class="af-insight-note">Insights are generated from current ApexFleet rules and thresholds, not an external generative AI service.</p>
     </div>
   </div>
-</div>
+
+  <div class="af-dashboard-grid">
+    <article class="af-panel af-queue-panel" data-domain="risk maintenance">
+      <header class="af-panel-head"><div><p class="af-eyebrow">Action queue</p><h2>Maintenance & defect priorities</h2></div><a href="{% url 'module_list' 'workorder' %}" class="af-text-link">All work orders</a></header>
+      <div class="af-table-scroll"><table class="af-queue-table"><thead><tr><th>Unit</th><th>Risk</th><th class="af-align-right">Action</th></tr></thead><tbody>
+      {% for q in due_queue %}<tr>
+        <td><a href="{% url 'module_detail' 'vehicle' q.vehicle.pk %}" class="af-unit-link">{{ q.vehicle.registration_no }}</a><small>{{ q.vehicle.make }} {{ q.vehicle.model }}</small></td>
+        <td><span class="af-risk {% if q.is_urgent %}is-critical{% else %}is-warning{% endif %}"><i></i>{{ q.reason }}</span></td>
+        <td class="af-align-right">{% if request.perms.can_create %}<a href="{% url 'module_new' 'workorder' %}?vehicle={{ q.vehicle.pk }}" class="af-primary-action">Issue WO</a>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="3" class="af-empty">No maintenance or defect exceptions.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </article>
+
+    <div class="af-analysis-stack">
+      <div class="af-chart-pair">
+        <a href="{% url 'module_list' 'workorder' %}" class="af-panel af-mini-chart" data-domain="maintenance" aria-label="Open work orders: {{ wo_tot }} total">
+          <header><p class="af-eyebrow">Workflow</p><h2>Work orders</h2></header>
+          <div class="af-donut" style="--value:{{ wo_open_pct }};--c1:#16a34a;--c2:#f97316"><span>{{ wo_tot }}</span></div>
+          <div class="af-chart-legend"><span><i style="--legend:#16a34a"></i>{{ wo_open }} Open</span><span><i style="--legend:#f97316"></i>{{ wo_prog }} In progress</span></div>
+        </a>
+        <a href="{% url 'module_list' 'order' %}" class="af-panel af-mini-chart" data-domain="all" aria-label="Customer orders: {{ ord_tot }} total">
+          <header><p class="af-eyebrow">Operations</p><h2>Customer orders</h2></header>
+          <div class="af-donut" style="--value:{{ ord_conf_pct }};--c1:#2563eb;--c2:#10b981"><span>{{ ord_tot }}</span></div>
+          <div class="af-chart-legend"><span><i style="--legend:#2563eb"></i>{{ ord_conf }} Confirmed</span><span><i style="--legend:#10b981"></i>{{ ord_disp }} Dispatched</span></div>
+        </a>
+      </div>
+
+      <article class="af-panel af-cost-panel" data-domain="cost">
+        <header class="af-panel-head"><div><p class="af-eyebrow">Six-month trend</p><h2>Fleet cost</h2></div><a href="{% url 'reports' %}?type=fuel" class="af-text-link">Full report</a></header>
+        <div class="af-bar-chart" role="img" aria-label="Monthly fleet cost for six months">
+          {% for b in monthly_bars %}<button type="button" class="af-bar-column" aria-label="{{ b.label }}: {{ b.amount|fmt1 }}" data-value="{{ b.amount|fmt1 }}" data-label="{{ b.label }}">
+            <span class="af-bar-value">{{ b.amount|fmt1 }}</span><span class="af-bar-track"><span class="af-bar-fill" style="height:{{ b.height_pct }}%"></span></span><span class="af-bar-label">{{ b.label }}</span>
+          </button>{% endfor %}
+        </div>
+        <p id="afChartDetail" class="af-chart-detail" aria-live="polite">Select a month to inspect its recorded fuel and maintenance total.</p>
+      </article>
+    </div>
+  </div>
+</section>
 {% endblock %}
