@@ -5,6 +5,8 @@ from .driver_certs import driver_certificates
 from .vehicle_certs import vehicle_certificates
 
 urlpatterns = [
+    path("batch-upload/<str:kind>/", views.batch_upload, name="batch_upload"),
+    path("batch-upload/<str:kind>/sample/", views.batch_sample_csv, name="batch_sample_csv"),
     path("", views.dashboard, name="dashboard"),
     path("switch-org/", switch_organization, name="switch_organization"),
     path("api/live-search/", views.live_search, name="live_search"),
