@@ -143,99 +143,94 @@
   'use strict';
   const moduleMatch = window.location.pathname.match(/^\/module\/([^/]+)(?:\/|$)/);
   const kind = moduleMatch ? moduleMatch[1] : null;
-  const importable = new Set(['vehicle', 'driver', 'inspection', 'fuel', 'item']);
-
-  // Repair the existing header Upload action. Upload is only valid for modules
-  // backed by the tenant-scoped CSV import views.
-  const upload = document.getElementById('hdrUploadBtn') ||
-    [...document.querySelectorAll('header a, header button')].find(el => /upload/i.test(el.textContent || ''));
+  const importable = new Set(['vehicle', 'driver', 'fuel', 'item', 'inspection']);
+  const upload = document.getElementById('hdrUploadBtn') || [...document.querySelectorAll('header a, header button')].find(el => /upload/i.test(el.textContent || ''));
   if (upload) {
     if (kind && importable.has(kind)) {
       upload.href = `/batch-upload/${encodeURIComponent(kind)}/`;
-      upload.classList.remove('is-disabled');
-      upload.removeAttribute('aria-disabled');
+      upload.classList.remove('is-disabled'); upload.removeAttribute('aria-disabled');
       upload.title = `Upload ${kind} records from CSV`;
-      upload.addEventListener('click', event => {
-        event.preventDefault();
-        window.location.assign(upload.href);
-      });
     } else {
-      upload.classList.add('is-disabled');
-      upload.setAttribute('aria-disabled', 'true');
+      upload.classList.add('is-disabled'); upload.setAttribute('aria-disabled','true');
       upload.title = 'CSV upload is not available for this page';
-      upload.addEventListener('click', event => event.preventDefault());
+      upload.addEventListener('click', e => e.preventDefault());
     }
   }
 
-  function clean(value) {
-    return String(value ?? '').replace(/\s+/g, ' ').trim();
+  const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+  function getExportTable() {
+    return document.querySelector('#realtimeDataTable') ||
+      [...document.querySelectorAll('main table, .main-content table')].find(table => table.querySelector('thead th') && table.querySelector('tbody tr')) || null;
   }
-  function exportTable() {
-    const table = document.querySelector('#realtimeDataTable, main table, .main-content table');
+  function getExportData() {
+    const table = getExportTable();
     if (!table) return null;
-    const headerCells = [...table.querySelectorAll('thead th')];
-    const keep = headerCells.map((th, index) => ({index, label: clean(th.innerText)}))
+    const headers = [...table.querySelectorAll('thead th')];
+    const columns = headers.map((th,index)=>({index,label:clean(th.innerText || th.textContent)}))
       .filter(col => col.label && !/^(actions?|select)$/i.test(col.label));
     const rows = [...table.querySelectorAll('tbody tr')]
-      .filter(row => row.offsetParent !== null && !row.id?.includes('noFilter') && !row.classList.contains('empty-db-row'))
-      .map(row => {
-        const cells=[...row.children];
-        return keep.map(col => clean(cells[col.index]?.innerText));
+      .filter(row => {
+        if (row.hidden || row.style.display === 'none') return false;
+        if (row.id === 'noFilterMatchRow' || row.classList.contains('empty-db-row')) return false;
+        return row.querySelectorAll('td').length > 0;
       })
-      .filter(row => row.some(Boolean));
-    if (!keep.length || !rows.length) return null;
-    return {headers: keep.map(col => col.label), rows};
+      .map(row => {
+        const cells=[...row.querySelectorAll(':scope > td')];
+        return columns.map(col => clean(cells[col.index]?.innerText || cells[col.index]?.textContent));
+      })
+      .filter(row => row.some(Boolean) && !/^no records/i.test(row.join(' ')));
+    return columns.length && rows.length ? {headers:columns.map(c=>c.label),rows} : null;
   }
-  function fileBase() {
+  function baseName(){
     const title=clean(document.querySelector('.topbar-title, header .topbar-title, h1')?.textContent) || kind || 'records';
     return `ApexFleet_${title.replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'')}_${new Date().toISOString().slice(0,10)}`;
   }
-  function download(blob, name) {
-    const url=URL.createObjectURL(blob); const a=document.createElement('a');
-    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  function save(blob,name){
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
-  function csvCell(value) { return `"${String(value).replace(/"/g,'""')}"`; }
-  function exportCsv() {
-    const data=exportTable(); if (!data) return alert('No filtered records are available to export.');
-    const text='\uFEFF'+[data.headers,...data.rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
-    download(new Blob([text],{type:'text/csv;charset=utf-8'}),`${fileBase()}.csv`);
+  const quoted=v=>`"${String(v).replace(/"/g,'""')}"`;
+  function csv(){
+    const d=getExportData(); if(!d){ alert('No visible filtered records are available to export.'); return; }
+    const text='\uFEFF'+[d.headers,...d.rows].map(r=>r.map(quoted).join(',')).join('\r\n');
+    save(new Blob([text],{type:'text/csv;charset=utf-8'}),`${baseName()}.csv`);
   }
-  function exportExcel() {
-    const data=exportTable(); if (!data) return alert('No filtered records are available to export.');
+  function excel(){
+    const d=getExportData(); if(!d){ alert('No visible filtered records are available to export.'); return; }
     const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const head=data.headers.map(v=>`<th>${esc(v)}</th>`).join('');
-    const body=data.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+    const head=d.headers.map(v=>`<th>${esc(v)}</th>`).join('');
+    const body=d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
     const html=`<!doctype html><html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></body></html>`;
-    download(new Blob(['\uFEFF',html],{type:'application/vnd.ms-excel'}),`${fileBase()}.xls`);
+    save(new Blob(['\uFEFF',html],{type:'application/vnd.ms-excel'}),`${baseName()}.xls`);
   }
-  function exportPdf() {
-    const data=exportTable(); if (!data) return alert('No filtered records are available to export.');
+  function pdf(){
+    const d=getExportData(); if(!d){ alert('No visible filtered records are available to export.'); return; }
     const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const w=window.open('','_blank','noopener,noreferrer');
-    if (!w) return alert('Allow pop-ups for ApexFleet to export PDF.');
-    const head=data.headers.map(v=>`<th>${esc(v)}</th>`).join('');
-    const body=data.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
-    w.document.write(`<!doctype html><html><head><title>${esc(fileBase())}</title><style>@page{size:landscape;margin:10mm}body{font:10px Arial;color:#172033}h1{font-size:18px;color:#123254}table{width:100%;border-collapse:collapse}th{background:#123254;color:#fff}th,td{border:1px solid #cbd5e1;padding:5px;text-align:left}tr:nth-child(even){background:#f8fafc}</style></head><body><h1>${esc(fileBase().replaceAll('_',' '))}</h1><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
-    w.document.close();
+    const w=window.open('','_blank'); if(!w){ alert('Allow pop-ups for ApexFleet to export PDF.'); return; }
+    const head=d.headers.map(v=>`<th>${esc(v)}</th>`).join('');
+    const body=d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+    w.document.open();
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(baseName())}</title><style>@page{size:landscape;margin:10mm}body{font:10px Arial;color:#172033}h1{font-size:18px}table{width:100%;border-collapse:collapse}th{background:#123254;color:#fff}th,td{border:1px solid #cbd5e1;padding:5px;text-align:left}tr:nth-child(even){background:#f8fafc}</style></head><body><h1>${esc(baseName().replaceAll('_',' '))}</h1><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></body></html>`);
+    w.document.close(); w.focus(); setTimeout(()=>w.print(),300);
   }
 
+  const table=getExportTable();
   const headerLeft=document.querySelector('header.topbar .topbar-left, header .topbar-left');
-  if (headerLeft && document.querySelector('#realtimeDataTable, main table, .main-content table') && !document.getElementById('hdrExportMenu')) {
+  const oldMenu=document.getElementById('hdrExportMenu');
+  if (!table && oldMenu) oldMenu.remove();
+  if (table && headerLeft && !oldMenu) {
     const menu=document.createElement('details'); menu.id='hdrExportMenu'; menu.className='hdr-export-menu';
-    menu.innerHTML='<summary class="hdr-btn hdr-btn-export" title="Export filtered records">Export</summary><div class="hdr-export-options"><button type="button" data-export="excel">Excel</button><button type="button" data-export="csv">CSV</button><button type="button" data-export="pdf">PDF</button></div>';
-    (upload?.parentElement === headerLeft ? upload.nextSibling : null) ? headerLeft.insertBefore(menu, upload.nextSibling) : headerLeft.appendChild(menu);
-    menu.querySelector('[data-export="excel"]').addEventListener('click', exportExcel);
-    menu.querySelector('[data-export="csv"]').addEventListener('click', exportCsv);
-    menu.querySelector('[data-export="pdf"]').addEventListener('click', exportPdf);
+    menu.innerHTML='<summary class="hdr-btn hdr-btn-export" title="Export visible filtered records">Export</summary><div class="hdr-export-options"><button type="button" data-export="excel">Excel</button><button type="button" data-export="csv">CSV</button><button type="button" data-export="pdf">PDF</button></div>';
+    headerLeft.appendChild(menu);
+    menu.querySelector('[data-export="excel"]').addEventListener('click',()=>{excel();menu.open=false;});
+    menu.querySelector('[data-export="csv"]').addEventListener('click',()=>{csv();menu.open=false;});
+    menu.querySelector('[data-export="pdf"]').addEventListener('click',()=>{pdf();menu.open=false;});
   }
-
-  // Right-click on an open data page exports the currently visible filtered rows to Excel.
-  document.addEventListener('contextmenu', event => {
-    if (event.target.closest('input, textarea, select, option, a, button, summary, details')) return;
-    if (!exportTable()) return;
-    event.preventDefault();
-    exportExcel();
+  document.addEventListener('contextmenu',event=>{
+    if(event.target.closest('input,textarea,select,option,a,button,summary,details')) return;
+    if(!getExportData()) return;
+    event.preventDefault(); excel();
   });
 })();
 /* APEXFLEET_UPLOAD_EXPORT_V1_END */
