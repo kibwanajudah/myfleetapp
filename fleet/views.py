@@ -274,9 +274,25 @@ def module_list(request, kind):
         sort_val = "-created_at"
     qs = qs.order_by(sort_val)
 
+    # Build the list display from every concrete model field. This keeps the
+    # retrieval page aligned with the actual record schema instead of showing
+    # only Record, Status, Created and Updated.
+    display_fields = list(model._meta.concrete_fields)
+    display_rows = []
+    for obj in qs[:500]:
+        cells = []
+        for field in display_fields:
+            display = getattr(obj, f"get_{field.name}_display", None)
+            value = display() if callable(display) else getattr(obj, field.name)
+            if value in (None, ""):
+                value = "—"
+            cells.append({"name": field.name, "value": value})
+        display_rows.append({"object": obj, "cells": cells})
+
     return render(request, "fleet/module_list.html", {
         "title": title,
-        "rows": qs[:500],
+        "rows": display_rows,
+        "display_fields": display_fields,
         "kind": kind,
         "q": q,
         "status_val": status_val,
