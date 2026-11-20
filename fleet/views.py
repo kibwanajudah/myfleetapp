@@ -277,7 +277,13 @@ def module_list(request, kind):
     # Build the list display from every concrete model field. This keeps the
     # retrieval page aligned with the actual record schema instead of showing
     # only Record, Status, Created and Updated.
-    display_fields = list(model._meta.concrete_fields)
+    # Exclude framework-managed metadata from the operational list page.
+    # Primary keys remain available internally for links, selection and actions.
+    system_field_names = {"id", "created_at", "updated_at", "created_by", "updated_by"}
+    display_fields = [
+        field for field in model._meta.concrete_fields
+        if not field.primary_key and field.name not in system_field_names
+    ]
     display_rows = []
     for obj in qs[:500]:
         cells = []
