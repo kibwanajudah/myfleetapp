@@ -5,23 +5,41 @@
   <input type="search" id="realtimeTableSearch" name="q" value="{{ q }}" placeholder="Type to search {{ title|lower }} in real time..." class="filter-search" style="flex:1 1 240px;height:36px;">
   {% if status_choices %}<select id="realtimeStatusFilter" name="status" class="filter-select" style="height:36px;min-width:165px;"><option value="">All Statuses</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if status_val == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
   <select id="realtimeSortSelect" name="sort" class="filter-select" style="height:36px;min-width:175px;"><option value="-created_at" {% if sort_val == '-created_at' %}selected{% endif %}>Newest First</option><option value="created_at" {% if sort_val == 'created_at' %}selected{% endif %}>Oldest First</option><option value="-updated_at" {% if sort_val == '-updated_at' %}selected{% endif %}>Recently Updated</option></select>
-  <button type="button" id="realtimeResetBtn" class="button secondary">Reset</button>
-</form>
-
-<div class="card" style="padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-  <details id="columnChooser" style="position:relative;"><summary class="button secondary" style="cursor:pointer;">Columns</summary>
-    <fieldset style="position:absolute;z-index:20;top:38px;left:0;min-width:190px;background:var(--card,#fff);border:1px solid #cbd5e1;border-radius:8px;padding:10px;box-shadow:0 10px 25px rgba(15,23,42,.18);"><legend class="sr-only">Visible columns</legend>
-      <label><input type="checkbox" data-column-toggle="record" checked> Record</label><br>
-      <label><input type="checkbox" data-column-toggle="status" checked> Status</label><br>
-      <label><input type="checkbox" data-column-toggle="created" checked> Created</label><br>
-      <label><input type="checkbox" data-column-toggle="updated" checked> Updated</label><br>
+  <button type="button" id="realtimeResetBtn" class="button secondary" title="Reset filters" aria-label="Reset filters">Reset</button>
+  <span class="filter-action-divider" aria-hidden="true"></span>
+  <details id="columnChooser" class="filter-icon-action">
+    <summary class="button secondary icon-button" title="Add or remove columns" aria-label="Add or remove columns">
+      <span aria-hidden="true">▦</span><span class="icon-button-label">Columns</span>
+    </summary>
+    <fieldset class="column-chooser-menu"><legend class="sr-only">Visible columns</legend>
+      <label><input type="checkbox" data-column-toggle="record" checked> Record</label>
+      <label><input type="checkbox" data-column-toggle="status" checked> Status</label>
+      <label><input type="checkbox" data-column-toggle="created" checked> Created</label>
+      <label><input type="checkbox" data-column-toggle="updated" checked> Updated</label>
       <label><input type="checkbox" data-column-toggle="actions" checked> Actions</label>
-      <button type="button" id="resetColumns" class="button secondary" style="width:100%;margin-top:8px;">Reset columns</button>
+      <button type="button" id="resetColumns" class="button secondary">Reset columns</button>
     </fieldset>
   </details>
-  <span id="selectionCount" aria-live="polite">0 selected</span>
-  {% if not request.is_all_orgs %}<button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="button danger" disabled>Delete selected</button>{% endif %}
-</div>
+  <span id="selectionCount" class="selection-count" aria-live="polite">0 selected</span>
+  {% if not request.is_all_orgs %}
+  <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="button danger icon-button" disabled title="Delete selected records" aria-label="Delete selected records">
+    <span aria-hidden="true">⌫</span><span class="icon-button-label">Delete selected</span>
+  </button>
+  {% endif %}
+</form>
+<style>
+  .filter-action-divider{width:1px;height:28px;background:#cbd5e1;margin:0 2px}
+  .filter-icon-action{position:relative}
+  .filter-icon-action>summary{list-style:none}
+  .filter-icon-action>summary::-webkit-details-marker{display:none}
+  .icon-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .icon-button>span[aria-hidden="true"]{font-size:17px;line-height:1}
+  .column-chooser-menu{position:absolute;z-index:30;top:42px;right:0;min-width:205px;background:var(--card,#fff);border:1px solid #cbd5e1;border-radius:8px;padding:12px;box-shadow:0 10px 25px rgba(15,23,42,.18)}
+  .column-chooser-menu label{display:block;padding:5px 2px;white-space:nowrap}
+  .column-chooser-menu #resetColumns{width:100%;margin-top:8px}
+  .selection-count{font-size:12px;color:#475569;white-space:nowrap}
+  @media(max-width:720px){.icon-button-label{display:none}.selection-count{width:100%}.filter-action-divider{display:none}}
+</style>
 
 <form method="post" action="{% url 'module_bulk_delete' kind %}" id="bulkDeleteForm">{% csrf_token %}
 <div class="card tablewrap"><table id="realtimeDataTable"><thead><tr>
