@@ -1,20 +1,25 @@
-# ApexFleet (`myfleetapp`) — Complete System Specification & Full Codebase Context
-- **Generated:** 2026-11-19_23-36-29
-- **Server Environment:** Fedora Linux LAMP (`httpd` + `mod_wsgi` + PostgreSQL + Python `.venv`)
-- **Application Root:** `/var/www/myfleetapp` (Owner: `myfleetapp:apache`, File Permissions: `664`)
-- **Version Control:** Git-tracked in `/var/www/myfleetapp` (always commit changes cleanly)
+# ApexFleet (`myfleetapp`) — Complete Repository & LAMP Server Bundle
+- **Exported:** 2026-11-20_08-51-09
+- **Server:** Fedora Linux LAMP (`httpd` + `mod_wsgi` + PostgreSQL + Python `.venv`)
+- **App Path:** `/var/www/myfleetapp` (Owner: `myfleetapp:apache`, Permissions: `664`)
+- **Current Git Commit (`HEAD`):** `af607afe615d31935bf94bc0e97b7b8e8f27c29f`
 
-## Architectural & UI/UX Standards
-1. **Multi-Tenancy & Permissions:** Strict organization scoping (`request.org`, `request.is_all_orgs` read-only mode) across Fleet (`fleet/`), Procurement (`release3/`), and Workshops (`release4/`).
-2. **Navigation & Header Layout:**
-   - **ApexFleet** brand logo + title sits side-by-side at the top of `<aside id="nav">`.
-   - Top-left `<header class="topbar">` starts with **`«` / `»`** (collapses/expands entire navigation pane to 100% workspace width), followed on non-Dashboard pages by **`+ New`** (direct to current module form), **`Save`** (activates when form is populated with valid data), **`Delete`** (active on detail/edit/delete pages), and **`⬆ Upload`**.
-   - Redundant in-page `<h1>` titles, subtitles, `Back` buttons, duplicate `Save` buttons, and duplicate list `Add/Upload/Export CSV` buttons are removed.
-3. **Real-Time Data Validation & Right-Click Excel Export:**
-   - `static/js/apexfleet_shell.js` enforces live per-field validation as users type/blur and provides right-click **Export to Excel (`.xls`)** on pages with data tables or KPI cards.
-
-## Recent Git History
+## Git Status
 ```text
+On branch master
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	00-fleetnexus-listen.conf
+	00-fleetnexus.conf
+	00-fleetops.conf
+	00-myfleetapp.conf
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+## Git Log (Last 20 Commits)
+```text
+af607af Update PROJECT_CONTEXT.md with complete codebase and system specification
 dc9098b Commit updated app.css and apexfleet_shell.js and ignore patch scripts
 a59823b Move shell JS to static/js/apexfleet_shell.js and fix + New, Save, Delete, and Toggle
 4acde0b Direct + New to current module form and activate Save only when form is populated
@@ -27,10 +32,349 @@ b5e22be Move Upload to header, remove duplicate list buttons, and enable right-c
 88bd0ff Update header buttons, Upload menu, and right-click Excel export
 efcddb7 Fix template tag causing 500 error in base.html
 fbbafe3 Fix header buttons, add Upload menu, and enable right-click Excel export
+572cd34 Add explicit inline onclick handlers for Toggle, Save, and Delete buttons
+d70d31b Place ApexFleet next to icon in nav pane and fix Toggle, Save, and Delete buttons
+3d14b77 Remove duplicate toggle after Delete and activate single toggle before + New
+8742206 Move ApexFleet brand into navigation pane and place toggle button before + New
+a87fdaf Restore ApexFleet brand to top-left of header and remove sidebar toggle arrows
+85cdbcf Move ApexFleet brand header into top of full-height navigation pane
+f992b8d Place ApexFleet brand right before New button in topbar
+```
+
+## Included File Manifest (104 files, including all migrations & `static/js/apexfleet_shell.js`)
+```text
+00-fleetnexus-listen.conf
+00-fleetnexus.conf
+00-fleetops.conf
+00-myfleetapp.conf
+PACKAGE_MANIFEST.txt
+deploy_apexfleet.sh
+fix_theme_base.py
+fix_theme_base_v2.py
+manage.py
+repair_all_organizations_login.sh
+requirements.txt
+config/__init__.py
+config/apache_wsgi.py
+config/settings.py
+config/urls.py
+config/wsgi.py
+fleet/__init__.py
+fleet/admin.py
+fleet/apps.py
+fleet/audit.py
+fleet/batch_import.py
+fleet/driver_certs.py
+fleet/forms.py
+fleet/inspection_import.py
+fleet/middleware.py
+fleet/models.py
+fleet/report_engine.py
+fleet/security.py
+fleet/session_guard.py
+fleet/status_flow.py
+fleet/tenancy.py
+fleet/urls.py
+fleet/validators.py
+fleet/vehicle_certs.py
+fleet/views.py
+fleet/management/__init__.py
+fleet/management/commands/__init__.py
+fleet/management/commands/seed_apexfleet_demo.py
+fleet/migrations/0001_initial.py
+fleet/migrations/0002_userprofile.py
+fleet/migrations/0003_organizationmembership.py
+fleet/migrations/0004_journeyplan.py
+fleet/migrations/0005_organizationmembership_allowed_modules.py
+fleet/migrations/0006_customer_transportorder_and_more.py
+fleet/migrations/0007_navigationitem.py
+fleet/migrations/0008_organizationrole_organizationmembership_custom_role_and_more.py
+fleet/migrations/0009_statushistory.py
+fleet/migrations/0010_alter_fuelexception_fuel_transaction_and_more.py
+fleet/migrations/0011_savedreport.py
+fleet/migrations/0012_activeusersession.py
+fleet/migrations/0013_inspectiontemplate_inspection_type_and_more.py
+fleet/migrations/0014_drivercertificate.py
+fleet/migrations/0015_vehiclecertificate.py
+fleet/migrations/__init__.py
+fleet/templatetags/__init__.py
+fleet/templatetags/status_tags.py
+release3/__init__.py
+release3/admin.py
+release3/apps.py
+release3/forms.py
+release3/models.py
+release3/urls.py
+release3/views.py
+release3/migrations/0001_initial.py
+release3/migrations/__init__.py
+release3/static/release3/release3.css
+release3/templates/release3/dashboard.html
+release3/templates/release3/form.html
+release3/templates/release3/list.html
+release4/__init__.py
+release4/admin.py
+release4/apps.py
+release4/forms.py
+release4/models.py
+release4/urls.py
+release4/views.py
+release4/migrations/0001_initial.py
+release4/migrations/0002_workordertechnicianassignment.py
+release4/migrations/__init__.py
+release4/static/release4/release4.css
+release4/templates/release4/dashboard.html
+release4/templates/release4/form.html
+release4/templates/release4/list.html
+static/css/app.css
+static/js/app.js
+templates/base.html
+templates/admin/base_site.html
+templates/admin/index.html
+templates/fleet/_audit_trail.html
+templates/fleet/_status_timeline.html
+templates/fleet/_status_tracker.html
+templates/fleet/batch_upload.html
+templates/fleet/confirm_delete.html
+templates/fleet/dashboard.html
+templates/fleet/detail.html
+templates/fleet/driver_certificates.html
+templates/fleet/form.html
+templates/fleet/inspection_form.html
+templates/fleet/journey_form.html
+templates/fleet/list.html
+templates/fleet/module_list.html
+templates/fleet/reports.html
+templates/fleet/vehicle_certificates.html
+templates/registration/login.html
 ```
 
 ---
-## Full Codebase Source Files
+## Apache Virtual-Host Configurations
+### `/etc/httpd/conf.d/00-fleetnexus-listen.conf`
+```apache
+Listen 8010
+
+```
+### `/etc/httpd/conf.d/00-fleetnexus.conf`
+```apache
+# Listen 8010 is already defined elsewhere
+<VirtualHost *:8010>
+    ServerName fleetnexus.com
+    DocumentRoot /var/www/fleetnexus/staticfiles
+
+    Alias /static/ /var/www/fleetnexus/staticfiles/
+    Alias /media/ /var/www/fleetnexus/media/
+
+    WSGIDaemonProcess fleetnexus user=fleetnexus group=apache python-home=/var/www/fleetnexus/.venv python-path=/var/www/fleetnexus processes=2 threads=15
+    WSGIProcessGroup fleetnexus
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIScriptAlias / /var/www/fleetnexus/config/apache_wsgi.py
+
+    <Directory /var/www/fleetnexus/config>
+        <Files apache_wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    <Directory /var/www/fleetnexus/staticfiles>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    <Directory /var/www/fleetnexus/media>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    ErrorLog /var/www/fleetnexus/logs/fleetnexus_error.log
+    CustomLog /var/www/fleetnexus/logs/fleetnexus_access.log combined
+</VirtualHost>
+
+```
+### `/etc/httpd/conf.d/00-fleetops.conf`
+```apache
+<VirtualHost *:80>
+    ServerName fleet.local
+    ServerAlias localhost 127.0.0.1
+    WSGIDaemonProcess fleetops python-home=/var/www/fleetops/.venv python-path=/var/www/fleetops processes=3 threads=5
+    WSGIProcessGroup fleetops
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIScriptAlias / /var/www/fleetops/config/apache_wsgi.py
+    Alias /static/ /var/www/fleetops/staticfiles/
+    Alias /media/ /var/www/fleetops/media/
+    <Directory /var/www/fleetops/config>
+        <Files apache_wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    <Directory /var/www/fleetops/staticfiles>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    <Directory /var/www/fleetops/media>
+        Options -Indexes
+        Require all granted
+    </Directory>
+    ErrorLog /var/log/httpd/fleetops-error.log
+    CustomLog /var/log/httpd/fleetops-access.log combined
+</VirtualHost>
+
+```
+### `/etc/httpd/conf.d/00-myfleetapp.conf`
+```apache
+Listen 8020
+<VirtualHost *:8020>
+    ServerName myfleetapp.local
+    DocumentRoot /var/www/myfleetapp/staticfiles
+
+    Alias /static/ /var/www/myfleetapp/staticfiles/
+    Alias /media/ /var/www/myfleetapp/media/
+
+    WSGIDaemonProcess myfleetapp user=myfleetapp group=apache python-home=/var/www/myfleetapp/.venv python-path=/var/www/myfleetapp processes=2 threads=15
+    WSGIProcessGroup myfleetapp
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIScriptAlias / /var/www/myfleetapp/config/apache_wsgi.py
+
+    <Directory /var/www/myfleetapp/config>
+        <Files apache_wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    <Directory /var/www/myfleetapp/staticfiles>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    <Directory /var/www/myfleetapp/media>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    ErrorLog /var/www/myfleetapp/logs/myfleetapp_error.log
+    CustomLog /var/www/myfleetapp/logs/myfleetapp_access.log combined
+</VirtualHost>
+
+```
+
+
+---
+## All Repository Source Files
+### `00-fleetnexus-listen.conf`
+```conf
+Listen 8010
+
+```
+
+### `00-fleetnexus.conf`
+```conf
+# Listen 8010 is already defined elsewhere
+<VirtualHost *:8010>
+    ServerName fleetnexus.com
+    DocumentRoot /var/www/fleetnexus/staticfiles
+
+    Alias /static/ /var/www/fleetnexus/staticfiles/
+    Alias /media/ /var/www/fleetnexus/media/
+
+    WSGIDaemonProcess fleetnexus user=fleetnexus group=apache python-home=/var/www/fleetnexus/.venv python-path=/var/www/fleetnexus processes=2 threads=15
+    WSGIProcessGroup fleetnexus
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIScriptAlias / /var/www/fleetnexus/config/apache_wsgi.py
+
+    <Directory /var/www/fleetnexus/config>
+        <Files apache_wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    <Directory /var/www/fleetnexus/staticfiles>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    <Directory /var/www/fleetnexus/media>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    ErrorLog /var/www/fleetnexus/logs/fleetnexus_error.log
+    CustomLog /var/www/fleetnexus/logs/fleetnexus_access.log combined
+</VirtualHost>
+
+```
+
+### `00-fleetops.conf`
+```conf
+<VirtualHost *:80>
+    ServerName fleet.local
+    ServerAlias localhost 127.0.0.1
+    WSGIDaemonProcess fleetops python-home=/var/www/fleetops/.venv python-path=/var/www/fleetops processes=3 threads=5
+    WSGIProcessGroup fleetops
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIScriptAlias / /var/www/fleetops/config/apache_wsgi.py
+    Alias /static/ /var/www/fleetops/staticfiles/
+    Alias /media/ /var/www/fleetops/media/
+    <Directory /var/www/fleetops/config>
+        <Files apache_wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    <Directory /var/www/fleetops/staticfiles>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    <Directory /var/www/fleetops/media>
+        Options -Indexes
+        Require all granted
+    </Directory>
+    ErrorLog /var/log/httpd/fleetops-error.log
+    CustomLog /var/log/httpd/fleetops-access.log combined
+</VirtualHost>
+
+```
+
+### `00-myfleetapp.conf`
+```conf
+Listen 8020
+<VirtualHost *:8020>
+    ServerName myfleetapp.local
+    DocumentRoot /var/www/myfleetapp/staticfiles
+
+    Alias /static/ /var/www/myfleetapp/staticfiles/
+    Alias /media/ /var/www/myfleetapp/media/
+
+    WSGIDaemonProcess myfleetapp user=myfleetapp group=apache python-home=/var/www/myfleetapp/.venv python-path=/var/www/myfleetapp processes=2 threads=15
+    WSGIProcessGroup myfleetapp
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIScriptAlias / /var/www/myfleetapp/config/apache_wsgi.py
+
+    <Directory /var/www/myfleetapp/config>
+        <Files apache_wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    <Directory /var/www/myfleetapp/staticfiles>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    <Directory /var/www/myfleetapp/media>
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    ErrorLog /var/www/myfleetapp/logs/myfleetapp_error.log
+    CustomLog /var/www/myfleetapp/logs/myfleetapp_access.log combined
+</VirtualHost>
+
+```
+
 ### `PACKAGE_MANIFEST.txt`
 ```txt
 166ee1ededc03fbff053388679ddf420395f359fdd43964ea81ce54251ef7872  COMPACT_UPDATE.md
@@ -4587,6 +4931,1291 @@ class Command(BaseCommand):
 
 ```
 
+### `fleet/migrations/0001_initial.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-16 13:21
+
+import django.core.validators
+import django.db.models.deletion
+import django.utils.timezone
+import uuid
+from decimal import Decimal
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    initial = True
+
+    dependencies = [
+        ('auth', '0012_alter_user_first_name_max_length'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='BackupRun',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('started_at', models.DateTimeField()),
+                ('completed_at', models.DateTimeField(blank=True, null=True)),
+                ('status', models.CharField(choices=[('Started', 'Started'), ('Succeeded', 'Succeeded'), ('Failed', 'Failed')], max_length=20)),
+                ('file_path', models.CharField(max_length=500)),
+                ('size_bytes', models.PositiveBigIntegerField(default=0)),
+                ('restore_tested_at', models.DateTimeField(blank=True, null=True)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='Driver',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('employee_no', models.CharField(max_length=40)),
+                ('full_name', models.CharField(max_length=150)),
+                ('status', models.CharField(choices=[('Active', 'Active'), ('Suspended', 'Suspended'), ('Inactive', 'Inactive')], default='Active', max_length=20)),
+                ('licence_no', models.CharField(max_length=60, unique=True)),
+                ('licence_classes', models.CharField(blank=True, max_length=80)),
+                ('licence_expiry', models.DateField()),
+            ],
+        ),
+        migrations.CreateModel(
+            name='FuelCard',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('card_no_masked', models.CharField(max_length=30, unique=True)),
+                ('status', models.CharField(default='Active', max_length=20)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='FuelStation',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=120)),
+                ('location', models.CharField(blank=True, max_length=180)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='InspectionItem',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('label', models.CharField(max_length=200)),
+                ('severity_on_fail', models.CharField(choices=[('Minor', 'Minor'), ('Major', 'Major'), ('Critical', 'Critical')], max_length=20)),
+                ('is_required', models.BooleanField(default=True)),
+                ('display_order', models.PositiveIntegerField()),
+            ],
+            options={
+                'ordering': ['display_order'],
+            },
+        ),
+        migrations.CreateModel(
+            name='InspectionTemplate',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=120)),
+                ('version', models.PositiveIntegerField(default=1)),
+                ('is_published', models.BooleanField(default=False)),
+            ],
+        ),
+        migrations.CreateModel(
+            name='MaintenancePlan',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=120)),
+                ('interval_days', models.PositiveIntegerField(blank=True, null=True)),
+                ('interval_km', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('interval_hours', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('lead_days', models.PositiveIntegerField(default=30)),
+                ('lead_km', models.DecimalField(decimal_places=1, default=500, max_digits=12, validators=[django.core.validators.MinValueValidator(0)])),
+                ('last_service_date', models.DateField(blank=True, null=True)),
+                ('last_service_km', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='MeterReading',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('reading_type', models.CharField(choices=[('Odometer', 'Odometer'), ('EngineHours', 'Engine hours')], max_length=20)),
+                ('reading', models.DecimalField(decimal_places=1, max_digits=12, validators=[django.core.validators.MinValueValidator(0)])),
+                ('recorded_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('source_type', models.CharField(default='Manual', max_length=30)),
+                ('source_id', models.UUIDField(blank=True, null=True)),
+                ('is_confirmed', models.BooleanField(default=False)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='Organization',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('name', models.CharField(max_length=150, unique=True)),
+                ('timezone', models.CharField(default='Africa/Kampala', max_length=50)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='VehicleType',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=80, unique=True)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='FuelImportBatch',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('source_file', models.FileField(upload_to='fuel_imports/%Y/%m/')),
+                ('status', models.CharField(default='Pending', max_length=20)),
+                ('row_count', models.PositiveIntegerField(default=0)),
+                ('error_count', models.PositiveIntegerField(default=0)),
+                ('reversed_at', models.DateTimeField(blank=True, null=True)),
+                ('imported_by', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='FuelTransaction',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('external_ref', models.CharField(blank=True, max_length=100, null=True)),
+                ('transaction_at', models.DateTimeField()),
+                ('fuel_type', models.CharField(max_length=20)),
+                ('litres', models.DecimalField(decimal_places=3, max_digits=12, validators=[django.core.validators.MinValueValidator(Decimal('0.001'))])),
+                ('unit_price', models.DecimalField(decimal_places=4, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('total_cost', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('odometer_km', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('validation_status', models.CharField(choices=[('Pending', 'Pending'), ('Confirmed', 'Confirmed'), ('Exception', 'Exception')], default='Pending', max_length=20)),
+                ('driver', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.driver')),
+                ('fuel_card', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.fuelcard')),
+                ('import_batch', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.fuelimportbatch')),
+                ('station', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.fuelstation')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='FuelException',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('rule_code', models.CharField(max_length=40)),
+                ('status', models.CharField(choices=[('Open', 'Open'), ('Resolved', 'Resolved'), ('Dismissed', 'Dismissed')], default='Open', max_length=20)),
+                ('resolution_note', models.TextField(blank=True)),
+                ('fuel_transaction', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='exceptions', to='fleet.fueltransaction')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='Inspection',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('inspection_type', models.CharField(choices=[('PreTrip', 'Pre-trip'), ('PostTrip', 'Post-trip'), ('Other', 'Other')], max_length=20)),
+                ('performed_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('status', models.CharField(choices=[('Draft', 'Draft'), ('Submitted', 'Submitted'), ('Reviewed', 'Reviewed')], default='Draft', max_length=20)),
+                ('driver', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.driver')),
+                ('template', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.inspectiontemplate')),
+                ('meter_reading', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.meterreading')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='InspectionResult',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('result', models.CharField(choices=[('Pass', 'Pass'), ('Fail', 'Fail'), ('NA', 'Not applicable')], max_length=10)),
+                ('comment', models.TextField(blank=True)),
+                ('inspection', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='results', to='fleet.inspection')),
+                ('item', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.inspectionitem')),
+            ],
+        ),
+        migrations.AddField(
+            model_name='inspectionitem',
+            name='template',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='items', to='fleet.inspectiontemplate'),
+        ),
+        migrations.CreateModel(
+            name='Notification',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('type', models.CharField(max_length=40)),
+                ('payload', models.JSONField(default=dict)),
+                ('status', models.CharField(choices=[('Pending', 'Pending'), ('Sent', 'Sent'), ('Read', 'Read'), ('Failed', 'Failed')], default='Pending', max_length=20)),
+                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='Location',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('code', models.CharField(max_length=30)),
+                ('name', models.CharField(max_length=120)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='locations', to='fleet.organization')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='InventoryItem',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('item_code', models.CharField(max_length=50)),
+                ('description', models.CharField(max_length=200)),
+                ('unit_of_measure', models.CharField(max_length=20)),
+                ('reorder_level', models.DecimalField(decimal_places=2, default=0, max_digits=12, validators=[django.core.validators.MinValueValidator(0)])),
+                ('standard_cost', models.DecimalField(decimal_places=2, default=0, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+        ),
+        migrations.AddField(
+            model_name='fuelstation',
+            name='organization',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization'),
+        ),
+        migrations.AddField(
+            model_name='driver',
+            name='organization',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization'),
+        ),
+        migrations.CreateModel(
+            name='Department',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=100)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='AuditLog',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('entity_type', models.CharField(max_length=80)),
+                ('entity_id', models.UUIDField(blank=True, null=True)),
+                ('action', models.CharField(max_length=40)),
+                ('old_values', models.JSONField(blank=True, null=True)),
+                ('new_values', models.JSONField(blank=True, null=True)),
+                ('occurred_at', models.DateTimeField(default=django.utils.timezone.now, editable=False)),
+                ('actor_user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'ordering': ['-occurred_at'],
+            },
+        ),
+        migrations.CreateModel(
+            name='Attachment',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('file', models.FileField(upload_to='attachments/%Y/%m/')),
+                ('file_name', models.CharField(max_length=255)),
+                ('content_type', models.CharField(max_length=100)),
+                ('size_bytes', models.PositiveBigIntegerField()),
+                ('uploaded_by', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='ApprovalRule',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('min_amount', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('required_group', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='auth.group')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='ServiceReminder',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('status', models.CharField(choices=[('DueSoon', 'Due soon'), ('Overdue', 'Overdue'), ('Completed', 'Completed')], max_length=20)),
+                ('due_date', models.DateField(blank=True, null=True)),
+                ('due_km', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True)),
+                ('generated_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('maintenance_plan', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='reminders', to='fleet.maintenanceplan')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='StockLocation',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=100)),
+                ('location', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.location')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='Vehicle',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('registration_no', models.CharField(blank=True, max_length=40, null=True)),
+                ('vin', models.CharField(blank=True, max_length=40, null=True)),
+                ('make', models.CharField(max_length=80)),
+                ('model', models.CharField(max_length=80)),
+                ('model_year', models.PositiveSmallIntegerField(blank=True, null=True)),
+                ('status', models.CharField(choices=[('Active', 'Active'), ('Unsafe', 'Unsafe'), ('Maintenance', 'Maintenance'), ('Disposed', 'Disposed')], default='Active', max_length=30)),
+                ('current_odometer_km', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('current_engine_hours', models.DecimalField(blank=True, decimal_places=1, max_digits=12, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('department', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.department')),
+                ('location', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.location')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+                ('vehicle_type', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.vehicletype')),
+            ],
+        ),
+        migrations.AddField(
+            model_name='meterreading',
+            name='vehicle',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='meter_readings', to='fleet.vehicle'),
+        ),
+        migrations.AddField(
+            model_name='maintenanceplan',
+            name='vehicle',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='maintenance_plans', to='fleet.vehicle'),
+        ),
+        migrations.AddField(
+            model_name='inspection',
+            name='vehicle',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.vehicle'),
+        ),
+        migrations.AddField(
+            model_name='fueltransaction',
+            name='vehicle',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.vehicle'),
+        ),
+        migrations.AddField(
+            model_name='fuelcard',
+            name='vehicle',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.vehicle'),
+        ),
+        migrations.CreateModel(
+            name='Defect',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('severity', models.CharField(choices=[('Minor', 'Minor'), ('Major', 'Major'), ('Critical', 'Critical')], max_length=20)),
+                ('status', models.CharField(choices=[('Open', 'Open'), ('Planned', 'Planned'), ('Resolved', 'Resolved'), ('Verified', 'Verified')], default='Open', max_length=20)),
+                ('description', models.TextField()),
+                ('reported_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('inspection_result', models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.inspectionresult')),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='defects', to='fleet.vehicle')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='VehicleAssignment',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('start_at', models.DateTimeField()),
+                ('end_at', models.DateTimeField(blank=True, null=True)),
+                ('driver', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.driver')),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='assignments', to='fleet.vehicle')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='VehicleDocument',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('document_type', models.CharField(max_length=40)),
+                ('expiry_date', models.DateField(blank=True, null=True)),
+                ('attachment', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.attachment')),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='documents', to='fleet.vehicle')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.AddField(
+            model_name='inspectiontemplate',
+            name='vehicle_type',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.vehicletype'),
+        ),
+        migrations.CreateModel(
+            name='Vendor',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('name', models.CharField(max_length=150)),
+                ('status', models.CharField(default='Active', max_length=20)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='WorkOrder',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('work_order_no', models.CharField(editable=False, max_length=30)),
+                ('origin_type', models.CharField(choices=[('Defect', 'Defect'), ('PM', 'Preventive maintenance'), ('Manual', 'Manual')], default='Manual', max_length=20)),
+                ('status', models.CharField(choices=[('Draft', 'Draft'), ('Open', 'Open'), ('InProgress', 'In progress'), ('PendingApproval', 'Pending approval'), ('Completed', 'Completed'), ('Verified', 'Verified'), ('Cancelled', 'Cancelled')], default='Draft', max_length=25)),
+                ('description', models.TextField()),
+                ('opened_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('completed_at', models.DateTimeField(blank=True, null=True)),
+                ('verified_at', models.DateTimeField(blank=True, null=True)),
+                ('currency', models.CharField(default='UGX', max_length=3)),
+                ('estimated_cost', models.DecimalField(decimal_places=2, default=0, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('assigned_user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+                ('requested_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='requested_work_orders', to=settings.AUTH_USER_MODEL)),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='work_orders', to='fleet.vehicle')),
+                ('vendor', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.vendor')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='VehicleDowntime',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('started_at', models.DateTimeField()),
+                ('ended_at', models.DateTimeField(blank=True, null=True)),
+                ('reason', models.CharField(max_length=200)),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.vehicle')),
+                ('work_order', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='StockMovement',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('movement_type', models.CharField(choices=[('Receipt', 'Receipt'), ('Issue', 'Issue'), ('Transfer', 'Transfer'), ('Return', 'Return'), ('Adjustment', 'Adjustment')], max_length=20)),
+                ('quantity', models.DecimalField(decimal_places=2, max_digits=12)),
+                ('unit_cost', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('occurred_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('note', models.CharField(blank=True, max_length=200)),
+                ('item', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='movements', to='fleet.inventoryitem')),
+                ('stock_location', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.stocklocation')),
+                ('work_order', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='WorkOrderApproval',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('decision', models.CharField(choices=[('Approved', 'Approved'), ('Rejected', 'Rejected')], max_length=15)),
+                ('decided_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ('note', models.TextField(blank=True)),
+                ('approver', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='approvals', to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='WorkOrderCost',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('cost_type', models.CharField(choices=[('External', 'External'), ('Miscellaneous', 'Miscellaneous')], max_length=20)),
+                ('description', models.CharField(max_length=200)),
+                ('amount', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='costs', to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='WorkOrderLabour',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('hours', models.DecimalField(decimal_places=2, max_digits=8, validators=[django.core.validators.MinValueValidator(0)])),
+                ('hourly_rate', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('technician', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='labour', to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='WorkOrderPart',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('quantity', models.DecimalField(decimal_places=2, max_digits=12, validators=[django.core.validators.MinValueValidator(Decimal('0.01'))])),
+                ('unit_cost', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('item', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.inventoryitem')),
+                ('stock_movement', models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, to='fleet.stockmovement')),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='parts', to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.CreateModel(
+            name='WorkOrderTask',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('description', models.TextField()),
+                ('status', models.CharField(default='Open', max_length=20)),
+                ('defect', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.defect')),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='fleet.workorder')),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+        migrations.AddConstraint(
+            model_name='inspectionresult',
+            constraint=models.UniqueConstraint(fields=('inspection', 'item'), name='uq_inspection_result_item'),
+        ),
+        migrations.AddConstraint(
+            model_name='location',
+            constraint=models.UniqueConstraint(fields=('organization', 'code'), name='uq_location_org_code'),
+        ),
+        migrations.AddConstraint(
+            model_name='inventoryitem',
+            constraint=models.UniqueConstraint(fields=('organization', 'item_code'), name='uq_item_org_code'),
+        ),
+        migrations.AddConstraint(
+            model_name='driver',
+            constraint=models.UniqueConstraint(fields=('organization', 'employee_no'), name='uq_driver_org_employee'),
+        ),
+        migrations.AddConstraint(
+            model_name='department',
+            constraint=models.UniqueConstraint(fields=('organization', 'name'), name='uq_department_org_name'),
+        ),
+        migrations.AddConstraint(
+            model_name='servicereminder',
+            constraint=models.UniqueConstraint(condition=models.Q(('status__in', ['DueSoon', 'Overdue'])), fields=('maintenance_plan', 'status'), name='uq_active_service_reminder'),
+        ),
+        migrations.AddConstraint(
+            model_name='fueltransaction',
+            constraint=models.UniqueConstraint(condition=models.Q(('external_ref__isnull', False)), fields=('organization', 'external_ref'), name='uq_fuel_org_ref'),
+        ),
+        migrations.AddConstraint(
+            model_name='vehicle',
+            constraint=models.UniqueConstraint(condition=models.Q(('registration_no__isnull', False)), fields=('organization', 'registration_no'), name='uq_vehicle_org_reg'),
+        ),
+        migrations.AddConstraint(
+            model_name='vehicle',
+            constraint=models.UniqueConstraint(condition=models.Q(('vin__isnull', False)), fields=('organization', 'vin'), name='uq_vehicle_org_vin'),
+        ),
+        migrations.AddConstraint(
+            model_name='inspectiontemplate',
+            constraint=models.UniqueConstraint(fields=('vehicle_type', 'name', 'version'), name='uq_inspection_template_version'),
+        ),
+        migrations.AddConstraint(
+            model_name='workorder',
+            constraint=models.UniqueConstraint(fields=('organization', 'work_order_no'), name='uq_wo_org_no'),
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0002_userprofile.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 06:44
+
+import django.db.models.deletion
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0001_initial'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='UserProfile',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('role', models.CharField(choices=[('TenantAdmin', 'Tenant Admin'), ('Manager', 'Fleet Manager'), ('Operator', 'Operator')], default='Operator', max_length=20)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='members', to='fleet.organization')),
+                ('user', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='profile', to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0003_organizationmembership.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 06:55
+
+import django.db.models.deletion
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0002_userprofile'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='OrganizationMembership',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('role', models.CharField(choices=[('Admin', 'Tenant Admin'), ('Manager', 'Fleet Manager'), ('Operator', 'Operator')], default='Operator', max_length=20)),
+                ('is_default', models.BooleanField(default=True)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='memberships', to='fleet.organization')),
+                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='org_memberships', to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'constraints': [models.UniqueConstraint(fields=('user', 'organization'), name='uq_user_org_membership')],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0004_journeyplan.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 07:54
+
+import django.db.models.deletion
+import uuid
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0003_organizationmembership'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='JourneyPlan',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('journey_no', models.CharField(editable=False, max_length=30)),
+                ('origin', models.CharField(max_length=120)),
+                ('destination', models.CharField(max_length=120)),
+                ('waypoints', models.CharField(blank=True, max_length=250)),
+                ('purpose', models.CharField(max_length=200)),
+                ('planned_departure', models.DateTimeField()),
+                ('estimated_arrival', models.DateTimeField()),
+                ('actual_arrival', models.DateTimeField(blank=True, null=True)),
+                ('passenger_count', models.PositiveSmallIntegerField(default=0)),
+                ('cargo_description', models.CharField(blank=True, max_length=200)),
+                ('risk_level', models.CharField(choices=[('Low', 'Low Risk'), ('Medium', 'Medium Risk'), ('High', 'High Risk')], default='Low', max_length=15)),
+                ('night_driving_approved', models.BooleanField(default=False)),
+                ('status', models.CharField(choices=[('Draft', 'Draft'), ('Submitted', 'Pending Approval'), ('Approved', 'Approved / Ready'), ('InTransit', 'In Transit'), ('Completed', 'Completed / Arrived'), ('Rejected', 'Rejected / Hold')], default='Submitted', max_length=20)),
+                ('supervisor_notes', models.TextField(blank=True)),
+                ('q_rested_fit', models.BooleanField(default=False, verbose_name='Had at least 7 hours of rest in the last 24h and fit to drive?')),
+                ('q_no_alcohol_meds', models.BooleanField(default=False, verbose_name='Free from alcohol, drugs, or drowsy medication?')),
+                ('q_permit_valid', models.BooleanField(default=False, verbose_name='Carrying valid driving permit for this vehicle class?')),
+                ('q_pretrip_done', models.BooleanField(default=False, verbose_name='Completed vehicle pre-trip inspection with no critical defects?')),
+                ('q_seatbelts_cargo', models.BooleanField(default=False, verbose_name='All seatbelts functional and cargo/luggage properly secured?')),
+                ('q_route_weather_briefed', models.BooleanField(default=False, verbose_name='Briefed on route blackspots, speed limits, and weather conditions?')),
+                ('q_ivms_comms_working', models.BooleanField(default=False, verbose_name='IVMS / panic button / phone communication active and charged?')),
+                ('q_no_unauthorized_passengers', models.BooleanField(default=False, verbose_name='Committed to zero unauthorized passengers and zero phone use while driving?')),
+                ('driver_declaration_notes', models.TextField(blank=True)),
+                ('approved_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='approved_journeys', to=settings.AUTH_USER_MODEL)),
+                ('driver', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='journeys', to='fleet.driver')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='journeys', to='fleet.vehicle')),
+            ],
+            options={
+                'constraints': [models.UniqueConstraint(fields=('organization', 'journey_no'), name='uq_journey_org_no')],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0005_organizationmembership_allowed_modules.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 08:00
+
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0004_journeyplan'),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name='organizationmembership',
+            name='allowed_modules',
+            field=models.CharField(blank=True, default='all', help_text="Comma-separated module keys (e.g. vehicle,driver,inspection,defect,maintenance,workorder,journey,fuel,item,movement,reports) or 'all'", max_length=250),
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0006_customer_transportorder_and_more.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 08:05
+
+import django.core.validators
+import django.db.models.deletion
+import uuid
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0005_organizationmembership_allowed_modules'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='Customer',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('customer_code', models.CharField(max_length=30)),
+                ('name', models.CharField(max_length=150)),
+                ('contact_person', models.CharField(blank=True, max_length=120)),
+                ('phone', models.CharField(blank=True, max_length=40)),
+                ('email', models.EmailField(blank=True, max_length=254)),
+                ('address', models.CharField(blank=True, max_length=250)),
+                ('tax_id', models.CharField(blank=True, max_length=60, verbose_name='TIN / Tax ID')),
+                ('payment_terms', models.CharField(blank=True, default='Net 30 Days', max_length=60)),
+                ('status', models.CharField(choices=[('Active', 'Active'), ('Inactive', 'Inactive')], default='Active', max_length=20)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='TransportOrder',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('order_no', models.CharField(editable=False, max_length=30)),
+                ('service_type', models.CharField(choices=[('Cargo', 'Cargo / Freight Haulage'), ('Passenger', 'Staff / Passenger Shuttle'), ('Dedicated', 'Dedicated Vehicle Hire'), ('Project', 'Site / Project Logistics')], default='Cargo', max_length=20)),
+                ('reference_po', models.CharField(blank=True, max_length=80, verbose_name='Client PO / LPO Ref')),
+                ('pickup_location', models.CharField(max_length=150)),
+                ('dropoff_location', models.CharField(max_length=150)),
+                ('cargo_details', models.TextField(blank=True, verbose_name='Cargo / Passenger Details')),
+                ('weight_tonnes', models.DecimalField(blank=True, decimal_places=2, max_digits=10, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('scheduled_pickup', models.DateTimeField()),
+                ('scheduled_delivery', models.DateTimeField(blank=True, null=True)),
+                ('currency', models.CharField(default='UGX', max_length=3)),
+                ('quoted_amount', models.DecimalField(decimal_places=2, default=0, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('status', models.CharField(choices=[('Draft', 'Draft'), ('Confirmed', 'Confirmed'), ('Dispatched', 'Dispatched'), ('Delivered', 'Delivered'), ('Invoiced', 'Invoiced'), ('Cancelled', 'Cancelled')], default='Confirmed', max_length=20)),
+                ('notes', models.TextField(blank=True)),
+                ('customer', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='orders', to='fleet.customer')),
+                ('driver', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='orders', to='fleet.driver')),
+                ('journey_plan', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='orders', to='fleet.journeyplan')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+                ('vehicle', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='orders', to='fleet.vehicle')),
+            ],
+        ),
+        migrations.AddConstraint(
+            model_name='customer',
+            constraint=models.UniqueConstraint(fields=('organization', 'customer_code'), name='uq_customer_org_code'),
+        ),
+        migrations.AddConstraint(
+            model_name='transportorder',
+            constraint=models.UniqueConstraint(fields=('organization', 'order_no'), name='uq_order_org_no'),
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0007_navigationitem.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 08:15
+
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0006_customer_transportorder_and_more'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='NavigationItem',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('module_key', models.CharField(max_length=30, unique=True)),
+                ('label', models.CharField(max_length=80)),
+                ('url_path', models.CharField(max_length=120)),
+                ('group', models.CharField(choices=[('assets', 'Fleet Assets'), ('safety', 'Safety & Maintenance'), ('operations', 'Operations'), ('cost', 'Cost & Inventory')], default='operations', max_length=20)),
+                ('display_order', models.PositiveIntegerField(default=10)),
+                ('is_active', models.BooleanField(default=True)),
+            ],
+            options={
+                'ordering': ['group', 'display_order', 'label'],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0008_organizationrole_organizationmembership_custom_role_and_more.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 08:24
+
+import django.db.models.deletion
+import uuid
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0007_navigationitem'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='OrganizationRole',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('name', models.CharField(max_length=80)),
+                ('description', models.CharField(blank=True, max_length=200)),
+                ('allowed_modules', models.CharField(blank=True, default='all', max_length=250)),
+                ('can_create', models.BooleanField(default=True, verbose_name='Can Create Records')),
+                ('can_edit', models.BooleanField(default=True, verbose_name='Can Edit Records')),
+                ('can_approve', models.BooleanField(default=False, verbose_name='Can Approve Journeys & Work Orders')),
+                ('can_import_export', models.BooleanField(default=True, verbose_name='Can Upload & Export CSV')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='roles', to='fleet.organization')),
+            ],
+        ),
+        migrations.AddField(
+            model_name='organizationmembership',
+            name='custom_role',
+            field=models.ForeignKey(blank=True, help_text='Optional custom role overriding default module & action permissions', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='members', to='fleet.organizationrole'),
+        ),
+        migrations.AddConstraint(
+            model_name='organizationrole',
+            constraint=models.UniqueConstraint(fields=('organization', 'name'), name='uq_org_role_name'),
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0009_statushistory.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 08:37
+
+import django.db.models.deletion
+import uuid
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0008_organizationrole_organizationmembership_custom_role_and_more'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='StatusHistory',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('entity_type', models.CharField(choices=[('workorder', 'Work Order'), ('order', 'Customer Order')], max_length=20)),
+                ('entity_id', models.CharField(db_index=True, max_length=64)),
+                ('reference_no', models.CharField(blank=True, max_length=50)),
+                ('from_status', models.CharField(blank=True, max_length=30)),
+                ('to_status', models.CharField(max_length=30)),
+                ('note', models.CharField(blank=True, max_length=250)),
+                ('changed_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'ordering': ['-created_at'],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0010_alter_fuelexception_fuel_transaction_and_more.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 08:48
+
+import django.db.models.deletion
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0009_statushistory'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.AlterField(
+            model_name='fuelexception',
+            name='fuel_transaction',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='exceptions', to='fleet.fueltransaction'),
+        ),
+        migrations.AlterField(
+            model_name='notification',
+            name='user',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL),
+        ),
+        migrations.AlterField(
+            model_name='organizationmembership',
+            name='organization',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='memberships', to='fleet.organization'),
+        ),
+        migrations.AlterField(
+            model_name='organizationmembership',
+            name='user',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='org_memberships', to=settings.AUTH_USER_MODEL),
+        ),
+        migrations.AlterField(
+            model_name='organizationrole',
+            name='organization',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='roles', to='fleet.organization'),
+        ),
+        migrations.AlterField(
+            model_name='userprofile',
+            name='user',
+            field=models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, related_name='profile', to=settings.AUTH_USER_MODEL),
+        ),
+        migrations.AlterField(
+            model_name='workordercost',
+            name='work_order',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='costs', to='fleet.workorder'),
+        ),
+        migrations.AlterField(
+            model_name='workorderlabour',
+            name='work_order',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='labour', to='fleet.workorder'),
+        ),
+        migrations.AlterField(
+            model_name='workordertask',
+            name='work_order',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='tasks', to='fleet.workorder'),
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0011_savedreport.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 09:32
+
+import django.db.models.deletion
+import uuid
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0010_alter_fuelexception_fuel_transaction_and_more'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='SavedReport',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('title', models.CharField(max_length=120)),
+                ('report_type', models.CharField(max_length=40)),
+                ('status_filter', models.CharField(blank=True, max_length=40)),
+                ('date_from', models.DateField(blank=True, null=True)),
+                ('date_to', models.DateField(blank=True, null=True)),
+                ('created_by', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+            options={
+                'ordering': ['-created_at'],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0012_activeusersession.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 11:18
+
+import django.db.models.deletion
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0011_savedreport'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='ActiveUserSession',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('session_key', models.CharField(db_index=True, max_length=64)),
+                ('browser_hash', models.CharField(max_length=64)),
+                ('user', models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, related_name='active_session', to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'abstract': False,
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0013_inspectiontemplate_inspection_type_and_more.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 12:08
+
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0012_activeusersession'),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name='inspectiontemplate',
+            name='inspection_type',
+            field=models.CharField(choices=[('PreTrip', 'Pre-Trip'), ('PreMobilisation', 'Pre-Mobilisation'), ('Technical', 'Technical Checklist')], default='PreTrip', max_length=25),
+        ),
+        migrations.AlterField(
+            model_name='inspection',
+            name='inspection_type',
+            field=models.CharField(choices=[('PreTrip', 'Pre-Trip'), ('PreMobilisation', 'Pre-Mobilisation'), ('Technical', 'Technical Checklist')], max_length=20),
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0014_drivercertificate.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 12:14
+
+import django.db.models.deletion
+import uuid
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0013_inspectiontemplate_inspection_type_and_more'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='DriverCertificate',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('certificate_type', models.CharField(choices=[('DrivingLicence', 'Driving Licence / Permit'), ('DefensiveDriving', 'Defensive Driving Certificate (DDC)'), ('MedicalFitness', 'Medical Fitness Certificate'), ('SiteInduction', 'Site / Client Safety Induction'), ('Hazmat', 'Hazardous Goods / Dangerous Cargo Permit'), ('FirstAid', 'First Aid & Fire Safety Certificate'), ('Other', 'Other Required Certificate')], max_length=30)),
+                ('custom_title', models.CharField(blank=True, help_text="Specify title if 'Other' or additional details", max_length=120)),
+                ('certificate_no', models.CharField(max_length=80)),
+                ('issuing_authority', models.CharField(blank=True, max_length=120)),
+                ('issued_date', models.DateField(blank=True, null=True)),
+                ('expiry_date', models.DateField()),
+                ('document_file', models.FileField(blank=True, null=True, upload_to='driver_certificates/%Y/%m/')),
+                ('notes', models.CharField(blank=True, max_length=250)),
+                ('driver', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='certificates', to='fleet.driver')),
+            ],
+            options={
+                'ordering': ['expiry_date'],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/0015_vehiclecertificate.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-17 12:41
+
+import django.db.models.deletion
+import uuid
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0014_drivercertificate'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='VehicleCertificate',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('certificate_type', models.CharField(choices=[('InsuranceComprehensive', 'Comprehensive Motor Insurance'), ('InsuranceThirdParty', 'Motor Third-Party (MTP) Insurance'), ('Roadworthiness', 'URA / MoWT Roadworthiness Sticker'), ('TechnicalInspection', 'Annual Technical Inspection Certificate'), ('GoodsInTransit', 'Goods-in-Transit / PSV / Commercial Permit'), ('FireExtinguisher', 'Fire Extinguisher & Safety Calibration'), ('Other', 'Other Required Vehicle Certificate')], max_length=35)),
+                ('custom_title', models.CharField(blank=True, max_length=120)),
+                ('certificate_no', models.CharField(max_length=80)),
+                ('issuing_authority', models.CharField(blank=True, max_length=120)),
+                ('issued_date', models.DateField(blank=True, null=True)),
+                ('expiry_date', models.DateField()),
+                ('document_file', models.FileField(blank=True, null=True, upload_to='vehicle_certificates/%Y/%m/')),
+                ('notes', models.CharField(blank=True, max_length=250)),
+                ('vehicle', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='certificates', to='fleet.vehicle')),
+            ],
+            options={
+                'ordering': ['expiry_date'],
+            },
+        ),
+    ]
+
+```
+
+### `fleet/migrations/__init__.py`
+```python
+
+
+```
+
 ### `fleet/templatetags/__init__.py`
 ```python
 
@@ -5028,6 +6657,43 @@ def approve_request(request, pk):
 
 ```
 
+### `release3/migrations/0001_initial.py`
+```python
+from django.conf import settings
+from django.db import migrations, models
+import django.db.models.deletion
+import django.core.validators
+import django.utils.timezone
+import decimal, uuid
+
+class Migration(migrations.Migration):
+    initial=True
+    dependencies=[("fleet","0015_vehiclecertificate"),migrations.swappable_dependency(settings.AUTH_USER_MODEL)]
+    operations=[
+      migrations.CreateModel(name="Tyre",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.UUIDField(default=uuid.uuid4,editable=False,primary_key=True,serialize=False)),("serial_no",models.CharField(max_length=80)),("manufacturer",models.CharField(max_length=80)),("pattern",models.CharField(blank=True,max_length=80)),("size",models.CharField(max_length=40)),("purchase_date",models.DateField(blank=True,null=True)),("purchase_cost",models.DecimalField(decimal_places=2,default=0,max_digits=18,validators=[django.core.validators.MinValueValidator(0)])),("status",models.CharField(choices=[("InStock","In stock"),("Fitted","Fitted"),("Repair","Under repair"),("Retread","Retread"),("Disposed","Disposed")],default="InStock",max_length=20)),("current_tread_mm",models.DecimalField(blank=True,decimal_places=1,max_digits=5,null=True,validators=[django.core.validators.MinValueValidator(0)])),("retread_count",models.PositiveSmallIntegerField(default=0)),("notes",models.CharField(blank=True,max_length=250)),("organization",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="tyres",to="fleet.organization"))],options={"ordering":["serial_no"]}),
+      migrations.AddConstraint(model_name="tyre",constraint=models.UniqueConstraint(fields=("organization","serial_no"),name="r3_uq_tyre_org_serial")),
+      migrations.CreateModel(name="VendorProfile",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("email",models.EmailField(blank=True,max_length=254)),("phone",models.CharField(blank=True,max_length=40)),("tax_id",models.CharField(blank=True,max_length=60)),("payment_terms_days",models.PositiveSmallIntegerField(default=30)),("approved",models.BooleanField(default=False)),("rating",models.PositiveSmallIntegerField(default=3)),("vendor",models.OneToOneField(on_delete=django.db.models.deletion.PROTECT,related_name="release3_profile",to="fleet.vendor"))]),
+      migrations.CreateModel(name="PurchaseRequest",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.UUIDField(default=uuid.uuid4,editable=False,primary_key=True,serialize=False)),("request_no",models.CharField(max_length=40)),("required_by",models.DateField()),("status",models.CharField(choices=[("Draft","Draft"),("Submitted","Submitted"),("Approved","Approved"),("Rejected","Rejected"),("Ordered","Ordered"),("Closed","Closed")],default="Draft",max_length=20)),("justification",models.TextField()),("approved_by",models.ForeignKey(blank=True,null=True,on_delete=django.db.models.deletion.PROTECT,related_name="release3_approved_requests",to=settings.AUTH_USER_MODEL)),("organization",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="purchase_requests",to="fleet.organization")),("requested_by",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="release3_purchase_requests",to=settings.AUTH_USER_MODEL)),("work_order",models.ForeignKey(blank=True,null=True,on_delete=django.db.models.deletion.PROTECT,to="fleet.workorder"))],options={"ordering":["-created_at"]}),
+      migrations.AddConstraint(model_name="purchaserequest",constraint=models.UniqueConstraint(fields=("organization","request_no"),name="r3_uq_pr_org_no")),
+      migrations.CreateModel(name="PurchaseRequestLine",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("quantity",models.DecimalField(decimal_places=2,max_digits=12,validators=[django.core.validators.MinValueValidator(decimal.Decimal("0.01"))])),("estimated_unit_cost",models.DecimalField(decimal_places=2,max_digits=18,validators=[django.core.validators.MinValueValidator(0)])),("notes",models.CharField(blank=True,max_length=200)),("item",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,to="fleet.inventoryitem")),("request",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="lines",to="release3.purchaserequest"))]),
+      migrations.CreateModel(name="PurchaseOrder",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.UUIDField(default=uuid.uuid4,editable=False,primary_key=True,serialize=False)),("po_no",models.CharField(max_length=40)),("status",models.CharField(choices=[("Draft","Draft"),("Issued","Issued"),("PartReceived","Partially received"),("Received","Received"),("Cancelled","Cancelled")],default="Draft",max_length=20)),("ordered_at",models.DateField(default=django.utils.timezone.localdate)),("expected_at",models.DateField(blank=True,null=True)),("currency",models.CharField(default="UGX",max_length=3)),("terms",models.CharField(blank=True,max_length=250)),("organization",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="purchase_orders",to="fleet.organization")),("request",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="orders",to="release3.purchaserequest")),("vendor",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="purchase_orders",to="fleet.vendor"))],options={"ordering":["-ordered_at"]}),
+      migrations.AddConstraint(model_name="purchaseorder",constraint=models.UniqueConstraint(fields=("organization","po_no"),name="r3_uq_po_org_no")),
+      migrations.CreateModel(name="GoodsReceipt",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("receipt_no",models.CharField(max_length=40)),("received_at",models.DateField(default=django.utils.timezone.localdate)),("delivery_note",models.CharField(blank=True,max_length=80)),("notes",models.CharField(blank=True,max_length=250)),("organization",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,to="fleet.organization")),("purchase_order",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="receipts",to="release3.purchaseorder")),("received_by",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,to=settings.AUTH_USER_MODEL))]),
+      migrations.AddConstraint(model_name="goodsreceipt",constraint=models.UniqueConstraint(fields=("organization","receipt_no"),name="r3_uq_grn_org_no")),
+      migrations.CreateModel(name="ReminderRule",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("category",models.CharField(choices=[("VehicleCertificate","Vehicle certificate"),("DriverCertificate","Driver certificate"),("Maintenance","Maintenance"),("Stock","Low stock"),("PurchaseOrder","Purchase order")],max_length=30)),("warning_days",models.PositiveSmallIntegerField(default=30)),("critical_days",models.PositiveSmallIntegerField(default=7)),("active",models.BooleanField(default=True)),("organization",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="release3_reminder_rules",to="fleet.organization"))]),
+      migrations.AddConstraint(model_name="reminderrule",constraint=models.UniqueConstraint(fields=("organization","category"),name="r3_uq_reminder_rule")),
+      migrations.CreateModel(name="TyreFitment",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("position",models.CharField(choices=[("FL","Front left"),("FR","Front right"),("RL1","Rear left 1"),("RL2","Rear left 2"),("RR1","Rear right 1"),("RR2","Rear right 2"),("SP","Spare")],max_length=10)),("fitted_at",models.DateField(default=django.utils.timezone.localdate)),("fitted_odometer_km",models.DecimalField(decimal_places=1,max_digits=12,validators=[django.core.validators.MinValueValidator(0)])),("removed_at",models.DateField(blank=True,null=True)),("removed_odometer_km",models.DecimalField(blank=True,decimal_places=1,max_digits=12,null=True,validators=[django.core.validators.MinValueValidator(0)])),("removal_reason",models.CharField(blank=True,max_length=150)),("tyre",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="fitments",to="release3.tyre")),("vehicle",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="tyre_fitments",to="fleet.vehicle"))],options={"ordering":["-fitted_at"]}),
+      migrations.CreateModel(name="TyreInspection",fields=[("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("inspected_at",models.DateField(default=django.utils.timezone.localdate)),("tread_depth_mm",models.DecimalField(decimal_places=1,max_digits=5,validators=[django.core.validators.MinValueValidator(0)])),("pressure_kpa",models.DecimalField(blank=True,decimal_places=1,max_digits=7,null=True,validators=[django.core.validators.MinValueValidator(0)])),("condition",models.CharField(choices=[("Good","Good"),("Monitor","Monitor"),("Repair","Repair"),("Replace","Replace")],max_length=30)),("notes",models.CharField(blank=True,max_length=250)),("inspected_by",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,to=settings.AUTH_USER_MODEL)),("tyre",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="inspections",to="release3.tyre"))],options={"ordering":["-inspected_at"]}),
+    ]
+
+```
+
+### `release3/migrations/__init__.py`
+```python
+
+
+```
+
 ### `release3/static/release3/release3.css`
 ```css
 .r3-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.r3-kpis .card{padding:16px}.r3-kpis b{display:block;color:#66778a}.r3-kpis strong{display:block;font-size:30px;margin-top:8px;color:#174f80}.r3-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.r3-links a{padding:16px;border:1px solid #cbd5df;border-radius:7px;background:#fff;color:#145f9b;font-weight:600;text-decoration:none}.r3-links a:hover{background:#e6f1fc}.r3-heading{display:flex;justify-content:space-between;align-items:center}.r3-form{max-width:900px;padding:18px}.r3-form p{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center}.r3-form .helptext{grid-column:2}.r3-form ul.errorlist{grid-column:2;color:#b42318}@media(max-width:900px){.r3-kpis,.r3-links{grid-template-columns:1fr 1fr}.r3-form p{grid-template-columns:1fr}.r3-form .helptext,.r3-form ul.errorlist{grid-column:1}}@media(max-width:520px){.r3-kpis,.r3-links{grid-template-columns:1fr}}
@@ -5406,6 +7072,218 @@ def approve_invoice(request,pk):
     invoice=get_object_or_404(SupplierInvoice,organization=org(request,write=True),pk=pk)
     if invoice.status not in {"Matched","Exception"}:raise PermissionDenied("Only matched or reviewed exception invoices can be approved.")
     invoice.status="Approved";invoice.approved_by=request.user;invoice.full_clean();invoice.save(update_fields=["status","approved_by","updated_at"]);messages.success(request,f"Invoice {invoice.invoice_no} approved.");return redirect("release4_records",kind="invoices")
+
+```
+
+### `release4/migrations/0001_initial.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-18 15:25
+
+import django.core.validators
+import django.db.models.deletion
+import django.utils.timezone
+import uuid
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    initial = True
+
+    dependencies = [
+        ('fleet', '0015_vehiclecertificate'),
+        ('release3', '0001_initial'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='ServiceBay',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('code', models.CharField(max_length=30)),
+                ('bay_type', models.CharField(choices=[('General', 'General service'), ('Heavy', 'Heavy repair'), ('Inspection', 'Inspection'), ('Tyre', 'Tyre bay'), ('Wash', 'Wash bay')], default='General', max_length=20)),
+                ('capacity_tonnes', models.DecimalField(blank=True, decimal_places=1, max_digits=8, null=True, validators=[django.core.validators.MinValueValidator(0)])),
+                ('active', models.BooleanField(default=True)),
+            ],
+        ),
+        migrations.CreateModel(
+            name='CostCentre',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('code', models.CharField(max_length=30)),
+                ('name', models.CharField(max_length=120)),
+                ('active', models.BooleanField(default=True)),
+                ('department', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='fleet.department')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='cost_centres', to='fleet.organization')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='FleetBudget',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('fiscal_year', models.PositiveSmallIntegerField()),
+                ('category', models.CharField(choices=[('Maintenance', 'Maintenance'), ('Fuel', 'Fuel'), ('Tyres', 'Tyres'), ('Procurement', 'Procurement'), ('Compliance', 'Compliance')], max_length=30)),
+                ('amount', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('cost_centre', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='budgets', to='release4.costcentre')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+            ],
+        ),
+        migrations.CreateModel(
+            name='SupplierInvoice',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('invoice_no', models.CharField(max_length=60)),
+                ('invoice_date', models.DateField(default=django.utils.timezone.localdate)),
+                ('due_date', models.DateField()),
+                ('currency', models.CharField(default='UGX', max_length=3)),
+                ('subtotal', models.DecimalField(decimal_places=2, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('tax', models.DecimalField(decimal_places=2, default=0, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('status', models.CharField(choices=[('Draft', 'Draft'), ('Matched', 'Matched'), ('Exception', 'Exception'), ('Approved', 'Approved'), ('Paid', 'Paid')], default='Draft', max_length=20)),
+                ('approved_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to=settings.AUTH_USER_MODEL)),
+                ('cost_centre', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='release4.costcentre')),
+                ('goods_receipt', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='invoices', to='release3.goodsreceipt')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='supplier_invoices', to='fleet.organization')),
+                ('purchase_order', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='invoices', to='release3.purchaseorder')),
+                ('vendor', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.vendor')),
+            ],
+            options={
+                'ordering': ['-invoice_date'],
+            },
+        ),
+        migrations.CreateModel(
+            name='TechnicianProfile',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('employee_no', models.CharField(max_length=40)),
+                ('primary_skill', models.CharField(choices=[('General', 'General mechanic'), ('Electrical', 'Auto electrical'), ('Tyre', 'Tyre technician'), ('Body', 'Body repair'), ('Inspection', 'Inspector')], max_length=20)),
+                ('hourly_rate', models.DecimalField(decimal_places=2, default=0, max_digits=18, validators=[django.core.validators.MinValueValidator(0)])),
+                ('active', models.BooleanField(default=True)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+                ('user', models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, related_name='technician_profile', to=settings.AUTH_USER_MODEL)),
+            ],
+        ),
+        migrations.CreateModel(
+            name='BayBooking',
+            fields=[
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ('starts_at', models.DateTimeField()),
+                ('ends_at', models.DateTimeField()),
+                ('status', models.CharField(choices=[('Planned', 'Planned'), ('Confirmed', 'Confirmed'), ('InProgress', 'In progress'), ('Completed', 'Completed'), ('Cancelled', 'Cancelled')], default='Planned', max_length=20)),
+                ('notes', models.CharField(blank=True, max_length=250)),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.organization')),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='bay_bookings', to='fleet.workorder')),
+                ('bay', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='bookings', to='release4.servicebay')),
+                ('technician', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='release4.technicianprofile')),
+            ],
+            options={
+                'ordering': ['-starts_at'],
+            },
+        ),
+        migrations.CreateModel(
+            name='Workshop',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('code', models.CharField(max_length=30)),
+                ('name', models.CharField(max_length=120)),
+                ('active', models.BooleanField(default=True)),
+                ('location', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='fleet.location')),
+                ('organization', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='workshops', to='fleet.organization')),
+            ],
+            options={
+                'ordering': ['code'],
+            },
+        ),
+        migrations.AddField(
+            model_name='servicebay',
+            name='workshop',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='bays', to='release4.workshop'),
+        ),
+        migrations.AddConstraint(
+            model_name='costcentre',
+            constraint=models.UniqueConstraint(fields=('organization', 'code'), name='r4_uq_costcentre_org_code'),
+        ),
+        migrations.AddConstraint(
+            model_name='fleetbudget',
+            constraint=models.UniqueConstraint(fields=('cost_centre', 'fiscal_year', 'category'), name='r4_uq_budget_period_category'),
+        ),
+        migrations.AddConstraint(
+            model_name='supplierinvoice',
+            constraint=models.UniqueConstraint(fields=('organization', 'vendor', 'invoice_no'), name='r4_uq_invoice_vendor_no'),
+        ),
+        migrations.AddConstraint(
+            model_name='technicianprofile',
+            constraint=models.UniqueConstraint(fields=('organization', 'employee_no'), name='r4_uq_technician_org_employee'),
+        ),
+        migrations.AddConstraint(
+            model_name='workshop',
+            constraint=models.UniqueConstraint(fields=('organization', 'code'), name='r4_uq_workshop_org_code'),
+        ),
+        migrations.AddConstraint(
+            model_name='servicebay',
+            constraint=models.UniqueConstraint(fields=('workshop', 'code'), name='r4_uq_bay_workshop_code'),
+        ),
+    ]
+
+```
+
+### `release4/migrations/0002_workordertechnicianassignment.py`
+```python
+# Generated by Django 5.2.19 on 2026-11-19 10:20
+
+import django.db.models.deletion
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('fleet', '0015_vehiclecertificate'),
+        ('release4', '0001_initial'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='WorkOrderTechnicianAssignment',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ('updated_at', models.DateTimeField(auto_now=True)),
+                ('lead_mechanic', models.BooleanField(default=False)),
+                ('active', models.BooleanField(default=True)),
+                ('assigned_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='mechanic_assignments_made', to=settings.AUTH_USER_MODEL)),
+                ('technician', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='work_order_assignments', to='release4.technicianprofile')),
+                ('work_order', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='technician_assignments', to='fleet.workorder')),
+            ],
+            options={
+                'ordering': ['-lead_mechanic', 'technician__employee_no'],
+                'constraints': [models.UniqueConstraint(fields=('work_order', 'technician'), name='r4_uq_workorder_technician')],
+            },
+        ),
+    ]
+
+```
+
+### `release4/migrations/__init__.py`
+```python
+
 
 ```
 
